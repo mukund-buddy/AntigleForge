@@ -307,11 +307,14 @@
               <div class="gen-card-body">
                 <label class="gen-label">MC Version</label>
                 <select class="gen-select" id="mcVersion">
-                  <option value="1.21.4">1.21.4 (latest)</option>
+                  <option value="26.70" selected>26.70 (Latest Bedrock)</option>
+                  <option value="26.10">26.10 (Bedrock)</option>
+                  <option value="1.21.50">1.21.50</option>
+                  <option value="1.21.4">1.21.4</option>
                   <option value="1.21.0">1.21.0</option>
                   <option value="1.20.6">1.20.6</option>
                   <option value="1.20.4">1.20.4</option>
-                  <option value="1.20.2" selected>1.20.2</option>
+                  <option value="1.20.2">1.20.2</option>
                   <option value="1.20.1">1.20.1</option>
                   <option value="1.19.4">1.19.4</option>
                   <option value="1.18.2">1.18.2</option>
@@ -338,11 +341,12 @@
                   <button class="vp-btn" onclick="toggleGrid()">Grid</button>
                   <button class="btn" onclick="exportPNG()">PNG</button>
                   <button class="btn primary" onclick="exportMCStructure()">.mcstructure</button>
+                  <button class="btn primary" onclick="exportMCPack()">.mcpack</button>
                 </div>
               </div>
             </div>
-            <div style="margin-top:.8rem;padding:.7rem 1rem;background:rgba(232,179,45,.06);border:1px solid rgba(232,179,45,.15);border-radius:var(--radius-sm);font-size:.8rem;color:var(--text-secondary);line-height:1.5;">
-              <strong style="color:var(--primary);">Note:</strong> 3D preview sirf visual hai — agar preview load nahi ho rahi toh shape generator pe koi farq nahi padta. Sab options (shape, dimensions, block, hollow) select karo, phir <strong>"Generate Shape"</strong> button zaroor dabao. Download (.mcstructure) hamesha sahi kaam karega chahe preview dikh ya na dikhe.
+            <div style="margin-top:.8rem;padding:.75rem 1rem;background:rgba(232,179,45,.06);border:1px solid rgba(232,179,45,.2);border-radius:var(--radius-sm);font-size:.82rem;color:var(--text-secondary);line-height:1.55;">
+              <strong style="color:var(--primary);">Tip:</strong> Download <strong>.mcstructure</strong> for Structure Blocks, or <strong>.mcpack</strong> (auto-adds <code>manifest.json</code> + structure; import into Bedrock and run <code>/structure load antigleforge:shape ~ ~ ~</code>). Want a 3D Armor-Stand Survival Hologram `.mcpack`? Upload your exported `.mcstructure` to <a href="https://not-gaming-playz.pages.dev/tools/holopack-converter/" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">HoloPack Converter on The Antigle ↗</a>.
             </div>
           </div>
         </div>
@@ -418,10 +422,16 @@
     {id:'minecraft:blue_concrete',textureUrl:BLOCK_TEX+'concrete_blue.png',name:'Blue',color:'#3040a0'},
     {id:'minecraft:green_concrete',textureUrl:BLOCK_TEX+'concrete_green.png',name:'Green',color:'#30a030'},
     {id:'minecraft:red_concrete',textureUrl:BLOCK_TEX+'concrete_red.png',name:'Red',color:'#a02020'},
-    {id:'minecraft:black_concrete',textureUrl:BLOCK_TEX+'concrete_black.png',name:'Black',color:'#181818'}
+    {id:'minecraft:black_concrete',textureUrl:BLOCK_TEX+'concrete_black.png',name:'Black',color:'#181818'},
+    {id:'minecraft:pale_oak_planks',textureUrl:null,name:'Pale Oak',color:'#d6cfc5'},
+    {id:'minecraft:resin_bricks',textureUrl:null,name:'Resin Bricks',color:'#bf5527'},
+    {id:'minecraft:tuff_bricks',textureUrl:null,name:'Tuff Bricks',color:'#61655e'},
+    {id:'minecraft:copper_bulb',textureUrl:null,name:'Copper Bulb',color:'#c26b42'},
+    {id:'minecraft:cinnabar_bricks',textureUrl:null,name:'Cinnabar',color:'#a83f35'},
+    {id:'minecraft:brittle_ice',textureUrl:null,name:'Brittle Ice',color:'#9bd0f5'}
   ];
   const BLOCK_VERSIONS={
-    '1.21.4':18453889,'1.21.0':18363220,'1.20.6':18168865,'1.20.4':18085424,
+    '26.70':18453889,'26.10':18453889,'1.21.50':18453889,'1.21.4':18453889,'1.21.0':18363220,'1.20.6':18168865,'1.20.4':18085424,
     '1.20.2':18085424,'1.20.1':18085252,'1.19.4':17101547,'1.18.2':17099482,
     '1.16.5':16313844,'1.12.2':13434026
   };
@@ -444,7 +454,21 @@
     BLOCKS.forEach(b=>{
       const d=document.createElement('button');
       d.className='block-btn'+(b.id===state.block?' active':'');
-      d.innerHTML=`<img src="${b.textureUrl}" alt="${b.name}" loading="lazy" onerror="this.style.background='${b.color}';this.style.border='2px solid #fff'"><span>${b.name}</span>`;
+      if(b.textureUrl){
+        const im=document.createElement('img');
+        im.src=b.textureUrl;
+        im.alt=b.name;
+        im.loading='lazy';
+        im.onerror=function(){this.style.background=b.color;this.style.border='2px solid #fff';};
+        d.appendChild(im);
+      }else{
+        const sw=document.createElement('span');
+        sw.style.cssText='display:inline-block;width:24px;height:24px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:'+b.color;
+        d.appendChild(sw);
+      }
+      const sp=document.createElement('span');
+      sp.textContent=b.name;
+      d.appendChild(sp);
       d.title=b.name+' — '+b.id;
       d.onclick=()=>selectBlock(b.id);
       g.appendChild(d);
@@ -594,6 +618,15 @@
   function getBlockTexture(id){
     if(texCache[id]!==undefined)return texCache[id];
     const blk=BLOCKS.find(b=>b.id===id);if(!blk){texCache[id]=null;return null}
+    if(!blk.textureUrl){
+      const c=document.createElement('canvas');c.width=16;c.height=16;
+      const ctx=c.getContext('2d');
+      ctx.fillStyle=blk.color||'#888888';ctx.fillRect(0,0,16,16);
+      ctx.strokeStyle='rgba(0,0,0,0.22)';ctx.strokeRect(0.5,0.5,15,15);
+      const tex=new THREE.CanvasTexture(c);
+      tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;
+      texCache[id]=tex;return tex;
+    }
     try{
       const tex=texLoader.load(blk.textureUrl);
       tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;
@@ -698,11 +731,11 @@
   function wIntLE(p,v){p.push(v&0xff,(v>>8)&0xff,(v>>16)&0xff,(v>>24)&0xff)}
   function serLE(nbt){const p=[];wTagLE(p,nbt.name,nbt.type,nbt.value);return new Uint8Array(p)}
 
-  window.exportMCStructure=function(){
-    const arr=Array.from(state.blocks.values());if(!arr.length){alert('No blocks to export!');return}
+  function buildMCStructureBuffer(){
+    const arr=Array.from(state.blocks.values());if(!arr.length)return null;
     const{mnX,mnY,mnZ,sx,sy,sz}=bounds(arr);
     const total=sx*sy*sz;
-    const blockVer=BLOCK_VERSIONS[document.getElementById('mcVersion').value]||18085424;
+    const blockVer=BLOCK_VERSIONS[document.getElementById('mcVersion').value]||18453889;
     const primary=new Array(total).fill(-1),secondary=new Array(total).fill(-1);
     for(const b of arr){const lx=b.x-mnX,ly=b.y-mnY,lz=b.z-mnZ;primary[sz*sy*lx+sz*ly+lz]=0}
     const nbt={name:'',type:'compound',value:{
@@ -723,9 +756,59 @@
       }},
       structure_world_origin:{type:'list',value:{type:'int',value:[{type:'int',value:0},{type:'int',value:0},{type:'int',value:0}]}}
     }};
-    const buffer=serLE(nbt);
+    return serLE(nbt);
+  }
+
+  function zipStore(files){
+    const tbl=new Uint32Array(256);
+    for(let n=0;n<256;n++){let v=n;for(let k=0;k<8;k++)v=v&1?0xedb88320^(v>>>1):v>>>1;tbl[n]=v;}
+    function crc(buf){let c=0xffffffff;for(let i=0;i<buf.length;i++)c=tbl[(c^buf[i])&0xff]^(c>>>8);return(c^0xffffffff)>>>0;}
+    const enc=new TextEncoder();
+    const parts=[],cds=[];let off=0;
+    for(const f of files){
+      const name=enc.encode(f.path),data=f.data instanceof Uint8Array?f.data:enc.encode(f.data);
+      const c=crc(data);
+      const lf=new Uint8Array(30+name.length),lv=new DataView(lf.buffer);
+      lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(8,0,true);
+      lv.setUint32(14,c,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+      lv.setUint16(26,name.length,true);lf.set(name,30);
+      parts.push(lf,data);
+      const cd=new Uint8Array(46+name.length),cv=new DataView(cd.buffer);
+      cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+      cv.setUint32(16,c,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+      cv.setUint16(28,name.length,true);cv.setUint32(42,off,true);cd.set(name,46);
+      cds.push(cd);off+=lf.length+data.length;
+    }
+    const cdSize=cds.reduce((s,a)=>s+a.length,0);
+    const eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
+    ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+    ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);
+    const out=new Uint8Array(off+cdSize+22);let p=0;
+    for(const a of parts){out.set(a,p);p+=a.length;}
+    for(const a of cds){out.set(a,p);p+=a.length;}
+    out.set(eocd,p);return out;
+  }
+
+  window.exportMCStructure=function(){
+    const buffer=buildMCStructureBuffer();if(!buffer){alert('No blocks to export!');return}
     const blob=new Blob([buffer],{type:'application/octet-stream'});
     const a=document.createElement('a');a.download='shape-'+state.shape+'.mcstructure';a.href=URL.createObjectURL(blob);a.click();URL.revokeObjectURL(a.href);
+  };
+
+  window.exportMCPack=function(){
+    const structBuf=buildMCStructureBuffer();if(!structBuf){alert('No blocks to export!');return}
+    const uuidGen=()=>(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&0x3|0x8)).toString(16);}));
+    const manifest=JSON.stringify({
+      format_version:2,
+      header:{name:'AntigleForge '+state.shape,description:'3D Shape Pack generated with AntigleForge. Load in-game: /structure load antigleforge:shape ~ ~ ~',uuid:uuidGen(),version:[1,0,0],min_engine_version:[1,21,0]},
+      modules:[{type:'data',uuid:uuidGen(),version:[1,0,0]}]
+    },null,2);
+    const zipBytes=zipStore([
+      {path:'manifest.json',data:manifest},
+      {path:'structures/antigleforge/shape.mcstructure',data:structBuf}
+    ]);
+    const blob=new Blob([zipBytes],{type:'application/octet-stream'});
+    const a=document.createElement('a');a.download='shape-'+state.shape+'.mcpack';a.href=URL.createObjectURL(blob);a.click();URL.revokeObjectURL(a.href);
   };
   // Init
   initShapeGrid();initBlockGrid();init3D();regenerate();

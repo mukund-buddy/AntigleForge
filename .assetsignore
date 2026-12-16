@@ -1,0 +1,13 @@
+ROADMAP.md
+README.md
+LICENSE
+minify.js
+scripts/
+public/
+dist/
+node_modules/
+.git
+.gitignore
+.cfignore
+.assetsignore
+*.bak

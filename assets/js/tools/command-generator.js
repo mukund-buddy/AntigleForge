@@ -167,7 +167,7 @@ const CommandGenerator = (() => {
       requiresCheats: true,
       options: [
         { id: 'target', type: 'selector', label: 'Target Player', required: true },
-        { id: 'enchantment', type: 'select', label: 'Enchantment', values: ['sharpness', 'smite', 'bane_of_arthropods', 'knockback', 'fire_aspect', 'looting', 'efficiency', 'silk_touch', 'unbreaking', 'fortune', 'power', 'punch', 'flame', 'infinity', 'luck_of_the_sea', 'lure', 'depth_strider', 'frost_walker', 'loyalty', 'channeling', 'impaling', 'RIPTIDE', 'aqua_affinity', 'respiration', 'thorns', 'binding', 'vanishing', 'protection', 'fire_protection', 'feather_falling', 'blast_protection', 'projectile_protection', 'swift_sneak', 'soul_speed'], required: true },
+        { id: 'enchantment', type: 'select', label: 'Enchantment', values: ['sharpness', 'smite', 'bane_of_arthropods', 'knockback', 'fire_aspect', 'looting', 'efficiency', 'silk_touch', 'unbreaking', 'fortune', 'power', 'punch', 'flame', 'infinity', 'luck_of_the_sea', 'lure', 'depth_strider', 'frost_walker', 'loyalty', 'channeling', 'impaling', 'riptide', 'aqua_affinity', 'respiration', 'thorns', 'binding', 'vanishing', 'protection', 'fire_protection', 'feather_falling', 'blast_protection', 'projectile_protection', 'swift_sneak', 'soul_speed', 'density', 'breach', 'wind_burst'], required: true },
         { id: 'level', type: 'number', label: 'Level', placeholder: '1', min: 1, max: 255, required: false }
       ],
       build: (opts) => `/enchant ${opts.target} ${opts.enchantment}${opts.level ? ' ' + opts.level : ''}`
@@ -175,23 +175,27 @@ const CommandGenerator = (() => {
     effect: {
       name: '/effect',
       category: 'combat',
-      description: 'Add or clear status effects.',
-      syntax: '/effect <target> <effect> [seconds] [level] [hideParticles]',
+      description: 'Add or clear status effects (Bedrock 26.70).',
+      syntax: '/effect <target> <effect> [seconds|infinite] [amplifier] [hideParticles]',
       permissions: 'Operator',
       requiresCheats: true,
       options: [
         { id: 'action', type: 'select', label: 'Action', values: ['give', 'clear'], required: true },
         { id: 'target', type: 'selector', label: 'Target', required: true },
-        { id: 'effect', type: 'select', label: 'Effect', values: ['speed', 'slowness', 'haste', 'mining_fatigue', 'strength', 'instant_health', 'instant_damage', 'jump_boost', 'nausea', 'regeneration', 'resistance', 'fire_resistance', 'water_breathing', 'invisibility', 'blindness', 'night_vision', 'hunger', 'weakness', 'poison', 'wither', 'health_boost', 'absorption', 'saturation', 'glowing', 'levitation', 'luck', 'unluck', 'slow_falling', 'conduit_power', 'dolphins_grace', 'bad_omen', 'hero_of_the_village', 'darkness', 'trial_ominous'], required: true, showIf: (opts) => opts.action === 'give' },
-        { id: 'seconds', type: 'number', label: 'Duration (seconds)', placeholder: '30', min: 1, max: 1000000, required: false, showIf: (opts) => opts.action === 'give' },
-        { id: 'level', type: 'number', label: 'Amplifier Level', placeholder: '0', min: 0, max: 255, required: false, showIf: (opts) => opts.action === 'give' },
-        { id: 'hideParticles', type: 'select', label: 'Hide Particles', values: ['true', 'false'], required: false, showIf: (opts) => opts.action === 'give' }
+        { id: 'effect', type: 'select', label: 'Effect', values: ['speed', 'slowness', 'haste', 'mining_fatigue', 'strength', 'instant_health', 'instant_damage', 'jump_boost', 'nausea', 'regeneration', 'resistance', 'fire_resistance', 'water_breathing', 'invisibility', 'blindness', 'night_vision', 'hunger', 'weakness', 'poison', 'fatal_poison', 'wither', 'health_boost', 'absorption', 'saturation', 'levitation', 'slow_falling', 'conduit_power', 'bad_omen', 'trial_omen', 'raid_omen', 'village_hero', 'darkness', 'wind_charged', 'weaving', 'oozing', 'infested'], required: true, showIf: (opts) => opts.action === 'give' },
+        { id: 'seconds', type: 'text', label: 'Duration (seconds or infinite)', placeholder: '30', required: false, showIf: (opts) => opts.action === 'give' },
+        { id: 'level', type: 'number', label: 'Amplifier (0-255)', placeholder: '0', min: 0, max: 255, required: false, showIf: (opts) => opts.action === 'give' },
+        { id: 'hideParticles', type: 'select', label: 'Hide Particles', values: ['false', 'true'], required: false, showIf: (opts) => opts.action === 'give' }
       ],
       build: (opts) => {
-        if (opts.action === 'clear') return `/effect clear ${opts.target}`;
+        if (opts.action === 'clear') {
+          return currentEdition === 'java' ? `/effect clear ${opts.target}` : `/effect ${opts.target} clear`;
+        }
         let cmd = `/effect ${opts.target} ${opts.effect}`;
         if (opts.seconds) cmd += ` ${opts.seconds}`;
+        else if (opts.level || opts.hideParticles === 'true') cmd += ` 30`;
         if (opts.level) cmd += ` ${opts.level}`;
+        else if (opts.hideParticles === 'true') cmd += ` 0`;
         if (opts.hideParticles === 'true') cmd += ` true`;
         return cmd;
       }
@@ -1109,6 +1113,20 @@ const CommandGenerator = (() => {
       ],
       build: (opts) => `/fog ${opts.target} ${opts.fogId} ${opts.action}`
     },
+    gamerule: {
+      name: '/gamerule',
+      category: 'world',
+      description: 'Configure Bedrock 26.70 world game rules.',
+      syntax: '/gamerule <rule> <value>',
+      permissions: 'Operator',
+      requiresCheats: true,
+      edition: 'bedrock',
+      options: [
+        { id: 'rule', type: 'select', label: 'Game Rule', values: ['keepinventory', 'mobgriefing', 'showcoordinates', 'showdaysplayed', 'locatorbar', 'tntexplosiondropdecay', 'recipesunlock', 'playerssleepingpercentage', 'doimmediaterespawn', 'dodaylightcycle', 'doweathercycle', 'domobspawning', 'pvp', 'falldamage', 'firedamage', 'drowningdamage', 'freezedamage', 'commandblockoutput', 'sendcommandfeedback'], required: true },
+        { id: 'value', type: 'text', label: 'Value (true/false or integer)', placeholder: 'true', required: true }
+      ],
+      build: (opts) => `/gamerule ${opts.rule} ${opts.value || 'true'}`
+    },
 
     // ========== JAVA EDITION ONLY COMMANDS ==========
     defaultgamemode: {
@@ -1660,7 +1678,7 @@ const CommandGenerator = (() => {
       tag.textContent = currentEdition === 'bedrock' ? 'Bedrock Edition' : 'Java Edition';
     }
     if (version) {
-      version.textContent = currentEdition === 'bedrock' ? 'v1.21+' : 'v1.21+';
+      version.textContent = currentEdition === 'bedrock' ? 'v26.70+' : 'v1.21+';
     }
   }
 

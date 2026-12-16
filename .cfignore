@@ -1,0 +1,15 @@
+.git
+.gitignore
+.cfignore
+.assetsignore
+ROADMAP.md
+README.md
+LICENSE
+minify.js
+scripts/
+public/
+dist/
+node_modules/
+*.bak
+.DS_Store
+Thumbs.db

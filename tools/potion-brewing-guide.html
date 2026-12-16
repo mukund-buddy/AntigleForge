@@ -236,10 +236,10 @@
   <script src="../assets/js/components.js?v=5"></script>
   <script>
     AntigleComponents.init([
-    { q: 'What is the base for all potions?', a: 'All potions start from an Awkward Potion, made by brewing Nether Wart into a Water Bottle. The Awkward Potion has no effect on its own but is the base ingredient for every useful potion.' },
-    { q: 'What does Redstone do?', a: 'Redstone extends the duration of a potion. For example, a regular Potion of Swiftness lasts 3:00, but with Redstone it becomes 8:00. Not all potions can be extended — some enhanced versions cannot use Redstone.' },
-    { q: 'What does Glowstone do?', a: 'Glowstone enhances the effect level but reduces the duration. For example, Potion of Healing I becomes Potion of Healing II (restores more health but lasts half as long). Enhanced potions cannot be extended with Redstone.' },
-    { q: 'How do I make Splash or Lingering potions?', a: 'Add Gunpowder to any potion to make it a Splash potion (throwable). Add Dragon\'s Breath to a Splash potion to make it Lingering (creates a cloud effect). Both reduce the effect duration slightly.' }
+    { q: 'What is the base for all potions?', a: 'Nearly all potions start from an Awkward Potion (Water Bottle + Nether Wart). Weakness is the exception: Water Bottle + Fermented Spider Eye directly.' },
+    { q: 'What potions were added in 1.21–26.70?', a: 'Potion of Weaving (Awkward + Cobweb), Oozing (Awkward + Slime Block), Wind Charging (Awkward + Breeze Rod), and Infestation (Awkward + Stone).' },
+    { q: 'What does Redstone vs Glowstone do?', a: 'Redstone extends potion duration (e.g. 3:00 to 8:00). Glowstone Dust boosts amplifier to Level II with shorter duration. You cannot stack Redstone and Glowstone on the same bottle.' },
+    { q: 'How do I make Splash or Lingering potions?', a: 'Add Gunpowder to make any potion Splash, or Dragon\'s Breath on a Splash potion for Lingering. Tipped Arrows in Bedrock can also be dipped in a Cauldron.' }
   ]);
   </script>
   <script>
@@ -247,99 +247,104 @@
     var POTIONS = [
       // POSITIVE
       { name: 'Healing', icon: '❤️', color: '#d3241b', type: 'positive', category: 'combat',
-        steps: ['Nether Wart', 'Magma Cream'],
-        effect: 'Restores health',
+        steps: ['Water Bottle', 'Nether Wart', 'Glistering Melon Slice'],
+        effect: 'Instantly restores 4 HP (I) / 8 HP (II)',
         duration: 'Instant',
         variants: ['I', 'II (Glowstone)'] },
       { name: 'Regeneration', icon: '💗', color: '#ff55ff', type: 'positive', category: 'combat',
-        steps: ['Nether Wart', 'Ghast Tear'],
+        steps: ['Water Bottle', 'Nether Wart', 'Ghast Tear'],
         effect: 'Regenerates health over time',
         duration: '0:45 / 1:30 (Redstone)',
-        variants: ['I', 'II (Glowstone)', '0:22 (Extended II)'] },
-      { name: 'Resistance', icon: '🛡️', color: '#aaaaaa', type: 'positive', category: 'combat',
-        steps: ['Potion of Fire Resistance', 'Turtle Shell'],
-        effect: 'Reduces damage taken',
-        duration: '3:00 / 8:00 (Redstone)',
-        variants: ['I', 'II (Glowstone)'] },
+        variants: ['I', 'II (Glowstone · 0:22)'] },
       { name: 'Fire Resistance', icon: '🔥', color: '#ffaa00', type: 'positive', category: 'utility',
-        steps: ['Nether Wart', 'Magma Cream'],
-        effect: 'Immune to fire and lava',
+        steps: ['Water Bottle', 'Nether Wart', 'Magma Cream'],
+        effect: 'Immune to fire, lava, and blaze fireballs',
         duration: '3:00 / 8:00 (Redstone)',
         variants: ['Regular', 'Extended'] },
       { name: 'Swiftness', icon: '💨', color: '#55ffff', type: 'positive', category: 'utility',
-        steps: ['Nether Wart', 'Sugar'],
-        effect: 'Increases movement speed',
+        steps: ['Water Bottle', 'Nether Wart', 'Sugar'],
+        effect: 'Increases movement speed (+20% / +40%)',
         duration: '3:00 / 8:00 (Redstone)',
-        variants: ['I', 'II (Glowstone)'] },
+        variants: ['I', 'II (Glowstone · 1:30)'] },
       { name: 'Leaping', icon: '🦘', color: '#55ff55', type: 'positive', category: 'utility',
-        steps: ['Nether Wart', 'Rabbit Foot'],
-        effect: 'Jump higher and take no fall damage',
+        steps: ['Water Bottle', 'Nether Wart', 'Rabbit\'s Foot'],
+        effect: 'Jump higher and reduce fall damage',
         duration: '3:00 / 8:00 (Redstone)',
-        variants: ['I', 'II (Glowstone)'] },
+        variants: ['I', 'II (Glowstone · 1:30)'] },
       { name: 'Strength', icon: '💪', color: '#aa0000', type: 'positive', category: 'combat',
-        steps: ['Nether Wart', 'Blaze Powder'],
+        steps: ['Water Bottle', 'Nether Wart', 'Blaze Powder'],
         effect: 'Increases melee damage',
         duration: '3:00 / 8:00 (Redstone)',
-        variants: ['I', 'II (Glowstone)'] },
+        variants: ['I', 'II (Glowstone · 1:30)'] },
       { name: 'Night Vision', icon: '👁️', color: '#5555ff', type: 'positive', category: 'utility',
-        steps: ['Nether Wart', 'Golden Carrot'],
-        effect: 'See in the dark',
+        steps: ['Water Bottle', 'Nether Wart', 'Golden Carrot'],
+        effect: 'See clearly underwater and in caves',
         duration: '3:00 / 8:00 (Redstone)',
         variants: ['Regular', 'Extended'] },
       { name: 'Water Breathing', icon: '🫧', color: '#00aaaa', type: 'positive', category: 'utility',
-        steps: ['Nether Wart', 'Pufferfish'],
-        effect: 'Breathe underwater',
+        steps: ['Water Bottle', 'Nether Wart', 'Pufferfish'],
+        effect: 'Breathe underwater indefinitely',
         duration: '3:00 / 8:00 (Redstone)',
         variants: ['Regular', 'Extended'] },
       { name: 'Invisibility', icon: '👻', color: '#aaaaaa', type: 'positive', category: 'utility',
-        steps: ['Potion of Night Vision', 'Fermented Spider Eye'],
-        effect: 'Become invisible',
+        steps: ['Awkward Potion', 'Golden Carrot', 'Fermented Spider Eye'],
+        effect: 'Turns entity model invisible',
         duration: '3:00 / 8:00 (Redstone)',
         variants: ['Regular', 'Extended'] },
-      { name: 'Slow Falling', icon: '🪶', color: '#ff55ff', type: 'positive', category: 'utility',
-        steps: ['Nether Wart', 'Phantom Membrane'],
-        effect: 'Fall slowly, no fall damage',
+      { name: 'Slow Falling', icon: '🪶', color: '#e2d8ff', type: 'positive', category: 'utility',
+        steps: ['Water Bottle', 'Nether Wart', 'Phantom Membrane'],
+        effect: 'Fall slowly with zero fall damage',
         duration: '1:30 / 4:00 (Redstone)',
         variants: ['Regular', 'Extended'] },
 
-      // NEGATIVE
+      // NEGATIVE & TRIAL CHAMBERS (1.21–26.70)
       { name: 'Poison', icon: '🤢', color: '#55aa55', type: 'negative', category: 'combat',
-        steps: ['Nether Wart', 'Spider Eye'],
-        effect: 'Deals damage over time',
+        steps: ['Water Bottle', 'Nether Wart', 'Spider Eye'],
+        effect: 'Deals damage over time (non-lethal)',
         duration: '0:45 / 1:30 (Redstone)',
-        variants: ['I', 'II (Glowstone)'] },
+        variants: ['I', 'II (Glowstone · 0:21)'] },
       { name: 'Harming', icon: '💀', color: '#aa0000', type: 'negative', category: 'combat',
-        steps: ['Potion of Healing/Poison', 'Fermented Spider Eye'],
-        effect: 'Instantly deals damage',
+        steps: ['Healing / Poison', 'Fermented Spider Eye'],
+        effect: 'Instantly deals 6 HP (I) / 12 HP (II) damage',
         duration: 'Instant',
-        variants: ['I', 'II (from Healing II / Poison II)'] },
+        variants: ['I', 'II (Glowstone)'] },
       { name: 'Weakness', icon: '😩', color: '#888888', type: 'negative', category: 'combat',
         steps: ['Water Bottle', 'Fermented Spider Eye'],
-        effect: 'Reduces melee damage',
+        effect: 'Reduces melee damage (used to cure Zombie Villagers)',
         duration: '1:30 / 4:00 (Redstone)',
         variants: ['Regular', 'Extended'] },
       { name: 'Slowness', icon: '🐌', color: '#555555', type: 'negative', category: 'combat',
-        steps: ['Potion of Swiftness/Leaping', 'Fermented Spider Eye'],
-        effect: 'Reduces movement speed',
+        steps: ['Swiftness / Leaping', 'Fermented Spider Eye'],
+        effect: 'Reduces movement speed (-15% / -60% IV)',
         duration: '1:30 / 4:00 (Redstone)',
-        variants: ['I', 'II (from Swiftness II)', 'Extended'] },
-      { name: 'Fatigue', icon: '😴', color: '#8b4513', type: 'negative', category: 'combat',
-        steps: ['Potion of Mining', 'Fermented Spider Eye'],
-        effect: 'Slows mining speed',
-        duration: '0:20 / 0:40 (Redstone)',
-        variants: ['Regular', 'Extended'] },
+        variants: ['I', 'IV (Glowstone · 0:20)', 'Extended'] },
+      { name: 'Weaving (1.21+)', icon: '🕸️', color: '#78695a', type: 'negative', category: 'utility',
+        steps: ['Water Bottle', 'Nether Wart', 'Cobweb'],
+        effect: 'Spawns cobwebs on death & faster web movement',
+        duration: '3:00',
+        variants: ['Regular'] },
+      { name: 'Oozing (1.21+)', icon: '🟩', color: '#6fd17b', type: 'negative', category: 'utility',
+        steps: ['Water Bottle', 'Nether Wart', 'Slime Block'],
+        effect: 'Spawns 2 medium Slimes when afflicted mob dies',
+        duration: '3:00',
+        variants: ['Regular'] },
+      { name: 'Wind Charging (1.21+)', icon: '🌪️', color: '#74b8ff', type: 'negative', category: 'combat',
+        steps: ['Water Bottle', 'Nether Wart', 'Breeze Rod'],
+        effect: 'Triggers an upward Wind Burst on death',
+        duration: '3:00',
+        variants: ['Regular'] },
+      { name: 'Infestation (1.21+)', icon: '🪨', color: '#9ca3af', type: 'negative', category: 'combat',
+        steps: ['Water Bottle', 'Nether Wart', 'Stone'],
+        effect: '10% chance to spawn 1–2 Silverfish on damage (great XP farm)',
+        duration: '3:00',
+        variants: ['Regular'] },
 
-      // UTILITY / SPECIAL
-      { name: 'Water Breathing (Pufferfish)', icon: '🐟', color: '#00aaaa', type: 'positive', category: 'utility',
-        steps: ['Nether Wart', 'Pufferfish'],
-        effect: 'Breathe underwater',
-        duration: '3:00 / 8:00 (Redstone)',
-        variants: ['Regular', 'Extended'] },
+      // NEUTRAL
       { name: 'Turtle Master', icon: '🐢', color: '#00aa00', type: 'neutral', category: 'combat',
-        steps: ['Nether Wart', 'Turtle Shell'],
-        effect: 'Resistance + Slowness',
+        steps: ['Water Bottle', 'Nether Wart', 'Turtle Shell'],
+        effect: 'Grants Resistance III–IV + Slowness IV–VI',
         duration: '0:20 / 0:40 (Redstone)',
-        variants: ['I', 'II (Glowstone)'] },
+        variants: ['I (Res III / Slow IV)', 'II (Glowstone · Res IV / Slow VI)'] }
     ];
 
     var filterBar = document.getElementById('filterBar');
@@ -366,10 +371,9 @@
         return true;
       });
 
-      // Group by type
       var groups = {};
       filtered.forEach(function(p) {
-        var group = p.type === 'positive' ? 'Positive Effects' : p.type === 'negative' ? 'Negative Effects' : 'Neutral Effects';
+        var group = p.type === 'positive' ? 'Positive Effects' : p.type === 'negative' ? 'Negative & Trial Chamber Effects' : 'Neutral Effects';
         if (!groups[group]) groups[group] = [];
         groups[group].push(p);
       });
@@ -385,6 +389,9 @@
 
         groups[groupName].forEach(function(p) {
           var badgeClass = p.type === 'positive' ? 'badge-positive' : p.type === 'negative' ? 'badge-negative' : 'badge-neutral';
+          var stepsHtml = p.steps.map(function(s) {
+            return '<span class="recipe-step">' + s + '</span>';
+          }).join('<span class="recipe-arrow">→</span>');
           var card = document.createElement('div');
           card.className = 'potion-card';
           card.innerHTML =
@@ -395,13 +402,7 @@
             '</div>' +
             '<div class="potion-recipe">' +
               '<div class="recipe-label">Brewing Steps</div>' +
-              '<div class="recipe-steps">' +
-                '<span class="recipe-step">Water Bottle</span>' +
-                '<span class="recipe-arrow">→</span>' +
-                '<span class="recipe-step">Nether Wart</span>' +
-                '<span class="recipe-arrow">→</span>' +
-                '<span class="recipe-step">' + p.steps[1] + '</span>' +
-              '</div>' +
+              '<div class="recipe-steps">' + stepsHtml + '</div>' +
             '</div>' +
             '<div class="potion-effect">' + p.effect + '</div>' +
             '<div class="potion-duration">Duration: ' + p.duration + '</div>' +

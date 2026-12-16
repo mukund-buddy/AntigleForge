@@ -29,39 +29,25 @@
     "isPartOf": { "@type": "WebSite", "name": "AntigleForge", "url": "https://antigleforge.pages.dev/" }
   }
   </script>
-  <link rel="icon" type="image/svg+xml" href="./assets/images/logo-mark.svg">
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo-mark.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@300;600&family=Courier+Prime:wght@400;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/theme.css?v=5">
+  <link rel="stylesheet" href="../../assets/css/theme.css?v=5">
   <link rel="stylesheet" href="./assets/css/editor.css?v=1">
   <link rel="stylesheet" href="./assets/css/minecraft.css?v=1">
 </head>
 <body>
-
-  <header class="navbar" id="navbar">
-    <div class="navbar-container">
-      <a class="navbar-brand" href="./index.html" aria-label="AntigleForge home">
-        <img class="brand-logo" src="./assets/images/logo-mark.svg" alt="" width="36" height="36">
-        <span class="brand-text">ANTIGLE<span class="brand-accent">FORGE</span></span>
-      </a>
-      <nav class="navbar-nav" id="navbarNav" aria-label="Main">
-        <a class="nav-link" href="https://antigleforge.pages.dev/tools.html">All Tools</a>
-        <a class="nav-link active" href="./index.html">World Editor</a>
-        <a class="nav-link" href="https://antigleforge.pages.dev/tools/nbt-editor.html">NBT Editor</a>
-        <a class="nav-link" href="#faq">FAQ</a>
-      </nav>
-      <div class="navbar-actions">
-        <a class="btn btn-primary" href="#editor">Open editor</a>
-      </div>
-    </div>
-  </header>
+  <div class="perf-indicator" id="perfIndicator">
+    <span class="perf-icon" aria-hidden="true">⚡</span>
+    <span class="perf-text">Performance Mode</span>
+  </div>
 
   <main id="main-content" class="main-content">
     <section class="tool-page">
       <div class="container">
         <div class="back-row">
-          <a href="https://antigleforge.pages.dev/tools.html" class="back-link">‹ Back to all tools</a>
+          <a href="../../tools.html" class="back-link">‹ Back to all tools</a>
         </div>
 
         <div class="tool-header reveal">
@@ -257,46 +243,14 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col-brand">
-          <div class="footer-brand">
-            <img class="brand-logo-sm" src="./assets/images/logo-mark.svg" alt="" width="28" height="28">
-            <span class="brand-text-sm">ANTIGLE<span class="brand-accent">FORGE</span></span>
-          </div>
-          <p class="footer-desc">Free, fast and private Minecraft tools that run entirely in your browser.</p>
-        </div>
-        <div>
-          <h3 class="footer-heading">Tools</h3>
-          <ul class="footer-list">
-            <li><a class="footer-link" href="https://antigleforge.pages.dev/tools.html">All tools</a></li>
-            <li><a class="footer-link" href="https://antigleforge.pages.dev/tools/nbt-editor.html">NBT editor</a></li>
-            <li><a class="footer-link" href="https://antigleforge.pages.dev/tools/shape-generator.html">Shape generator</a></li>
-            <li><a class="footer-link" href="https://antigleforge.pages.dev/tools/command-generator.html">Command generator</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="footer-heading">This tool</h3>
-          <ul class="footer-list">
-            <li><a class="footer-link" href="#editor">Open a world</a></li>
-            <li><a class="footer-link" href="#faq">FAQ</a></li>
-            <li><a class="footer-link" href="https://antigleforge.pages.dev/">AntigleForge home</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>© <span id="year">2026</span> AntigleForge · Not affiliated with Mojang or Microsoft.</p>
-      </div>
-    </div>
-  </footer>
-
   <div class="mc-toasts" id="mcToasts" aria-live="polite"></div>
 
+  <script src="../../assets/js/performance.js?v=5"></script>
+  <script src="../../assets/js/main.js?v=5"></script>
+  <script src="../../assets/js/components.js?v=5"></script>
   <script src="./assets/js/vendor/fflate.min.js"></script>
   <script src="./assets/js/nbt.js"></script>
   <script src="./assets/js/mcworld.js"></script>
   <script src="./assets/js/editor.js"></script>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
