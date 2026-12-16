@@ -150,21 +150,29 @@
 
             <div class="explosion-types" id="explosionTypes">
               <button class="exp-type-btn active" data-type="tnt">TNT</button>
-              <button class="exp-type-btn" data-type="bed">Bed (Nether)</button>
-              <button class="exp-type-btn" data-type="respawn_anchor">Respawn Anchor (Overworld)</button>
+              <button class="exp-type-btn" data-type="underwater_tnt">Underwater TNT</button>
+              <button class="exp-type-btn" data-type="wind_charge">Wind Charge</button>
+              <button class="exp-type-btn" data-type="bed">Bed (Nether/End)</button>
+              <button class="exp-type-btn" data-type="respawn_anchor">Respawn Anchor</button>
               <button class="exp-type-btn" data-type="end_crystal">End Crystal</button>
+              <button class="exp-type-btn" data-type="creeper">Creeper</button>
               <button class="exp-type-btn" data-type="charged_creeper">Charged Creeper</button>
-              <button class="exp-type-btn" data-type="wither">Wither ( Explosion)</button>
+              <button class="exp-type-btn" data-type="ghast_fireball">Ghast Fireball</button>
+              <button class="exp-type-btn" data-type="wither_skull">Wither Skull</button>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="tntCount">TNT Count (or explosion power multiplier)</label>
+              <label class="form-label" for="tntCount">Simultaneous Count (or multiplier)</label>
               <input type="number" id="tntCount" class="form-input" value="1" min="1" max="10000" placeholder="1">
             </div>
 
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 14px;font-size:0.85rem;color:var(--text-secondary);">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="dropDecay"> Bedrock <code>tntexplosiondropdecay</code> active (some blocks lost instead of dropping)</label>
+            </div>
+
             <div class="form-group">
-              <label class="form-label" for="blockResistance">Block Resistance Filter (optional)</label>
-              <input type="text" id="blockResistance" class="form-input" placeholder="e.g. minecraft:obsidian">
+              <label class="form-label" for="blockResistance">Filter Block Reference (e.g. obsidian, resin, tuff)</label>
+              <input type="text" id="blockResistance" class="form-input" placeholder="Search blocks...">
             </div>
           </div>
 
@@ -179,8 +187,8 @@
 
             <div class="result-grid" id="resultGrid"></div>
 
-            <p style="font-size:0.7rem;color:rgba(255,255,255,0.2);margin-top:1rem;text-align:center;">
-              Values are approximate. Actual destruction depends on block blast resistance, proximity, and game version.
+            <p style="font-size:0.78rem;color:var(--panel-muted);margin-top:1rem;text-align:center;">
+              Values follow vanilla Bedrock/Java raycast thresholds. Actual drops depend on blast resistance, distance, and shielding.
             </p>
           </div>
 
@@ -206,47 +214,52 @@
   <script src="../assets/js/components.js?v=5"></script>
   <script>
     AntigleComponents.init([
-    { q: 'What is the TNT explosion radius?', a: 'A single TNT block has an explosion power of 4, which creates a radius of about 7 blocks. The explosion destroys blocks with blast resistance below 4 within close range, and weaker blocks further out.' },
-    { q: 'How does explosion power scale?', a: 'Explosion power scales with the number of TNT blocks. 1 TNT = power 4, 2 TNT = power ~5.7, 4 TNT = power ~8, etc. The formula is power = 4 × (count)^(1/3). Damage and radius increase with more TNT.' },
-    { q: 'What blocks resist explosions?', a: 'Obsidian (blast resistance 1200), bedrock (18000000), end portal frames (18000000), and enchanting tables (5) resist most explosions. Water and lava also absorb explosion damage.' },
-    { q: 'Do explosions work the same on Bedrock?', a: 'Mostly yes, but Bedrock Edition has slightly different explosion mechanics. Bedrock explosions are less likely to destroy blocks compared to Java, and the maximum explosion power is capped differently.' }
+    { q: 'What is the TNT explosion power and radius?', a: 'A single TNT block has explosion power 4. Through open air, rays reach up to ~6.9 blocks and point-blank Normal damage is 7×4+1 = 29 HP (14.5 hearts). High-resistance blocks like Stone (6) absorb rays rapidly.' },
+    { q: 'How does Bedrock tntexplosiondropdecay work?', a: 'When gamerule tntexplosiondropdecay is true on Bedrock, TNT destroys blocks normally but drops fewer items based on distance from the blast center, similar to classic survival behavior.' },
+    { q: 'Does Wind Charge break blocks?', a: 'No. Wind Charges (power 1.2) deal ~1 HP damage, toggle levers/trapdoors/doors/copper bulbs, and launch entities upward without breaking blocks.' },
+    { q: 'What blocks survive explosions?', a: 'Obsidian, Crying Obsidian, Netherite Block, Ancient Debris, and Reinforced Deepslate have blast resistance 1200. Water and Lava have 100. Bedrock and End Portal Frames have 3,600,000.' }
   ]);
   </script>
   <script>
   (function() {
     var tntCount = document.getElementById('tntCount');
     var expTypes = document.getElementById('explosionTypes');
+    var dropDecayEl = document.getElementById('dropDecay');
+    var blockFilterEl = document.getElementById('blockResistance');
     var resultGrid = document.getElementById('resultGrid');
     var blockGrid = document.getElementById('blockGrid');
 
     var EXPLOSION_DATA = {
-      tnt: { power: 4, name: 'TNT' },
-      bed: { power: 5, name: 'Bed (Nether)' },
-      respawn_anchor: { power: 5, name: 'Respawn Anchor (Overworld)' },
-      end_crystal: { power: 6, name: 'End Crystal' },
-      charged_creeper: { power: 6, name: 'Charged Creeper' },
-      wither: { power: 1, name: 'Wither (Block Break)' }
+      tnt: { power: 4, name: 'TNT', fire: false, breaks: true },
+      underwater_tnt: { power: 4, name: 'Underwater TNT (Bedrock Ed)', fire: false, breaks: true },
+      wind_charge: { power: 1.2, name: 'Wind Charge', fire: false, breaks: false },
+      bed: { power: 5, name: 'Bed (Nether/End)', fire: true, breaks: true },
+      respawn_anchor: { power: 5, name: 'Respawn Anchor', fire: true, breaks: true },
+      end_crystal: { power: 6, name: 'End Crystal', fire: false, breaks: true },
+      creeper: { power: 3, name: 'Creeper', fire: false, breaks: true },
+      charged_creeper: { power: 6, name: 'Charged Creeper', fire: false, breaks: true },
+      ghast_fireball: { power: 1, name: 'Ghast Fireball', fire: true, breaks: true },
+      wither_skull: { power: 1, name: 'Wither Skull', fire: false, breaks: true }
     };
 
     var BLOCK_RESISTANCE = [
-      { name: 'Dirt', resistance: 0.5, color: '#8B6914' },
-      { name: 'Grass', resistance: 0.6, color: '#5D8C2E' },
-      { name: 'Sand', resistance: 0.5, color: '#D4C48C' },
-      { name: 'Gravel', resistance: 0.6, color: '#88867D' },
-      { name: 'Wood Planks', resistance: 2, color: '#BC9862' },
-      { name: 'Cobblestone', resistance: 2, color: '#7F7F7F' },
-      { name: 'Stone', resistance: 1.5, color: '#808080' },
-      { name: 'Iron Ore', resistance: 3, color: '#8E8D8B' },
-      { name: 'Diamond Ore', resistance: 3, color: '#5DECF5' },
-      { name: 'Obsidian', resistance: 1200, color: '#1B0B3B' },
-      { name: 'Bedrock', resistance: 18000000, color: '#444' },
-      { name: 'Water', resistance: 100, color: '#3F76E4' },
-      { name: 'Lava', resistance: 100, color: '#CF5C16' },
-      { name: 'Glass', resistance: 0.3, color: '#C8E6FF' },
-      { name: 'Brick', resistance: 6, color: '#9B4F3A' },
+      { name: 'Dirt / Sand', resistance: 0.5, color: '#8B6914' },
+      { name: 'Grass / Gravel', resistance: 0.6, color: '#5D8C2E' },
+      { name: 'Glass / Glowstone', resistance: 0.3, color: '#C8E6FF' },
       { name: 'Netherrack', resistance: 0.4, color: '#6B2020' },
-      { name: 'End Stone', resistance: 3, color: '#DBD6A2' },
-      { name: 'Glowstone', resistance: 0.3, color: '#F7D87E' },
+      { name: 'Wood / Pale Planks', resistance: 3, color: '#BC9862' },
+      { name: 'Stone / Cobblestone', resistance: 6, color: '#7F7F7F' },
+      { name: 'Deepslate / Tuff Bricks', resistance: 6, color: '#4A4B53' },
+      { name: 'Resin / Mud Bricks', resistance: 6, color: '#A34824' },
+      { name: 'Iron / Copper Block', resistance: 6, color: '#B4684D' },
+      { name: 'Iron / Diamond Ore', resistance: 3, color: '#5DECF5' },
+      { name: 'End Stone', resistance: 9, color: '#DBD6A2' },
+      { name: 'Water / Lava', resistance: 100, color: '#3F76E4' },
+      { name: 'Obsidian', resistance: 1200, color: '#1B0B3B' },
+      { name: 'Crying Obsidian', resistance: 1200, color: '#4B1D7D' },
+      { name: 'Netherite / Ancient Debris', resistance: 1200, color: '#43383B' },
+      { name: 'Reinforced Deepslate', resistance: 1200, color: '#28312D' },
+      { name: 'Bedrock', resistance: 3600000, color: '#444' }
     ];
 
     var currentType = 'tnt';
@@ -258,42 +271,54 @@
       btn.classList.add('active');
       currentType = btn.dataset.type;
       calculate();
+      renderBlockGrid();
     });
 
-    tntCount.addEventListener('input', calculate);
+    tntCount.addEventListener('input', function() { calculate(); renderBlockGrid(); });
+    dropDecayEl.addEventListener('change', calculate);
+    blockFilterEl.addEventListener('input', renderBlockGrid);
 
     function calculate() {
-      var count = Math.max(1, parseInt(tntCount.value) || 1);
-      var basePower = EXPLOSION_DATA[currentType].power;
-      var totalPower = basePower * Math.pow(count, 1/3);
-      var radius = Math.floor(totalPower * 1.7);
-      var maxDamage = Math.floor(totalPower * 7);
-      var blocksDestroyed = Math.floor(Math.PI * radius * radius * 0.7);
-      var fireChance = Math.min(95, Math.floor(count * 5));
-      var knockback = Math.floor(totalPower * 2);
+      var spec = EXPLOSION_DATA[currentType];
+      var count = Math.max(1, parseInt(tntCount.value, 10) || 1);
+      var effPower = spec.power * Math.pow(count, 1 / 3);
+      var airRadius = (effPower * 1.73).toFixed(1);
+      var damageRadius = (effPower * 2).toFixed(1);
+      var maxHp = currentType === 'wind_charge' ? 1 : Math.round(7 * effPower + 1);
+      var maxHearts = (maxHp / 2).toFixed(1);
+      var dropNote = !spec.breaks ? '0% (No block break)' : (dropDecayEl.checked ? '~' + Math.round(100 / effPower) + '% drop (Bedrock decay)' : '100% drops');
 
       resultGrid.innerHTML =
-        '<div class="result-card"><div class="result-value">' + totalPower.toFixed(1) + '</div><div class="result-label">Total Power</div></div>' +
-        '<div class="result-card"><div class="result-value">' + radius + '</div><div class="result-label">Destruction Radius (blocks)</div></div>' +
-        '<div class="result-card"><div class="result-value">' + maxDamage + '</div><div class="result-label">Max Damage (hearts)</div></div>' +
-        '<div class="result-card"><div class="result-value">~' + blocksDestroyed.toLocaleString() + '</div><div class="result-label">Approx. Blocks Destroyed</div></div>' +
-        '<div class="result-card"><div class="result-value">' + fireChance + '%</div><div class="result-label">Fire Chance</div></div>' +
-        '<div class="result-card"><div class="result-value">' + knockback + '</div><div class="result-label">Knockback (blocks)</div></div>';
+        '<div class="result-card"><div class="result-value">' + effPower.toFixed(1) + '</div><div class="result-label">Effective Power</div></div>' +
+        '<div class="result-card"><div class="result-value">' + airRadius + '</div><div class="result-label">Max Air Blast Radius (blocks)</div></div>' +
+        '<div class="result-card"><div class="result-value">' + maxHp + ' HP</div><div class="result-label">' + maxHearts + ' Hearts (Normal max)</div></div>' +
+        '<div class="result-card"><div class="result-value">' + damageRadius + 'm</div><div class="result-label">Entity Damage Radius</div></div>' +
+        '<div class="result-card"><div class="result-value">' + (spec.fire ? 'Yes (Fire)' : 'No Fire') + '</div><div class="result-label">Fire Ignition</div></div>' +
+        '<div class="result-card"><div class="result-value" style="font-size:1.15rem;line-height:1.3;">' + dropNote + '</div><div class="result-label">Item Drop Behavior</div></div>';
     }
 
     function renderBlockGrid() {
+      var spec = EXPLOSION_DATA[currentType];
+      var q = (blockFilterEl.value || '').trim().toLowerCase().replace(/^minecraft:/, '');
       blockGrid.innerHTML = '';
-      BLOCK_RESISTANCE.forEach(function(block) {
-        var destroyed = block.resistance < 4;
+      var power = spec.power;
+      // Threshold check using raycast intensity factor (max ~1.3*power vs 0.22*(R*0.3+0.3))
+      var maxIntensity = 1.3 * power;
+
+      BLOCK_RESISTANCE.filter(function(block) {
+        return !q || block.name.toLowerCase().indexOf(q) !== -1;
+      }).forEach(function(block) {
+        var requiredRay = (block.resistance + 0.3) * 0.3 * 0.3;
+        var destroyed = spec.breaks && (maxIntensity > requiredRay) && block.resistance < 100;
         var item = document.createElement('div');
         item.className = 'block-item';
         item.innerHTML =
           '<div style="width:24px;height:24px;border-radius:4px;background:' + block.color + ';margin:0 auto 0.3rem;border:1px solid rgba(255,255,255,0.1);"></div>' +
           '<div class="block-name">' + block.name + '</div>' +
           '<div class="block-chance" style="color:' + (destroyed ? '#22c55e' : '#d3241b') + ';">' +
-            (destroyed ? 'Destroyed by 1 TNT' : 'Resists 1 TNT') +
+            (spec.breaks ? (destroyed ? 'Destroyed at close range' : 'Resists ' + spec.name) : 'Unaffected') +
           '</div>' +
-          '<div style="font-size:0.6rem;color:rgba(255,255,255,0.2);">Resistance: ' + block.resistance + '</div>';
+          '<div style="font-size:0.7rem;color:var(--panel-muted);">Blast Resistance: ' + block.resistance.toLocaleString() + '</div>';
         blockGrid.appendChild(item);
       });
     }

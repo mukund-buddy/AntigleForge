@@ -1,4 +1,5 @@
 node_modules/
+dist/
 min/
 *.bak
 .DS_Store

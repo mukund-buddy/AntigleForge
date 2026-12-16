@@ -203,14 +203,21 @@
                   <option value="world">World Template</option>
                 </select>
               </div>
-              <div class="form-group" id="fScopeField" style="display:none">
-                <label class="form-label" for="fScope">Pack scope</label>
-                <select id="fScope" class="form-input">
-                  <option value="any">Any (default)</option>
-                  <option value="global">Global only</option>
-                  <option value="world">World only</option>
+              <div class="form-group">
+                <label class="form-label" for="fFormatVer">Manifest format_version</label>
+                <select id="fFormatVer" class="form-input">
+                  <option value="2" selected>format_version: 2 (Universal Stable)</option>
+                  <option value="3">format_version: 3 (Bedrock 1.26.x SemVer)</option>
                 </select>
               </div>
+            </div>
+            <div class="form-group" id="fScopeField" style="display:none">
+              <label class="form-label" for="fScope">Pack scope</label>
+              <select id="fScope" class="form-input">
+                <option value="any">Any (default)</option>
+                <option value="global">Global only</option>
+                <option value="world">World only</option>
+              </select>
             </div>
 
             <div class="section-divider">Version</div>
@@ -228,15 +235,15 @@
             </div>
 
             <div class="form-group" id="fMinEngineField">
-              <label class="form-label">Minimum engine version</label>
+              <label class="form-label">Minimum engine version <span style="color:var(--gold);font-weight:400;">(Bedrock 26.70 = 1.26.70)</span></label>
               <div class="version-row" id="fMinEngine">
                 <input type="number" class="form-input" data-part="major" min="0" max="255" value="1">
                 <span class="version-dot">.</span>
-                <input type="number" class="form-input" data-part="minor" min="0" max="255" value="21">
+                <input type="number" class="form-input" data-part="minor" min="0" max="255" value="26">
                 <span class="version-dot">.</span>
-                <input type="number" class="form-input" data-part="patch" min="0" max="255" value="0">
+                <input type="number" class="form-input" data-part="patch" min="0" max="255" value="70">
               </div>
-              <span class="hint-text">Required for resource and behavior packs.</span>
+              <span class="hint-text">Use 1.26.70 (latest Bedrock 26.70), 1.26.0, or 1.21.50 depending on your target release.</span>
             </div>
 
             <div class="section-divider">Script API <span style="font-weight:300;text-transform:none;letter-spacing:0">(optional)</span></div>
@@ -274,6 +281,9 @@
                     <option value="1.15.0">1.15.0</option>
                     <option value="1.16.0">1.16.0</option>
                     <option value="1.17.0">1.17.0</option>
+                    <option value="1.18.0">1.18.0</option>
+                    <option value="1.19.0">1.19.0</option>
+                    <option value="2.0.0" selected>2.0.0 (26.x)</option>
                   </select>
                 </div>
               </div>
@@ -403,8 +413,11 @@
       var name = getVal('fName') || 'My Pack';
       var desc = getVal('fDesc') || '';
       var type = getVal('fType');
-      var version = getVersion('fVersion');
-      var minEngine = getVersion('fMinEngine');
+      var fmtVer = parseInt(getVal('fFormatVer'), 10) || 2;
+      var versionArr = getVersion('fVersion');
+      var minEngineArr = getVersion('fMinEngine');
+      var version = fmtVer === 3 ? versionArr.join('.') : versionArr;
+      var minEngine = fmtVer === 3 ? minEngineArr.join('.') : minEngineArr;
       var author = getVal('fAuthor');
       var license = getVal('fLicense');
       var scriptEnabled = document.getElementById('fScript').checked;
@@ -414,13 +427,12 @@
       var MODULE_TYPES = { behavior: 'data', resource: 'resources', world: 'world_template' };
 
       var manifest = {
-        format_version: 2,
+        format_version: fmtVer,
         header: {
           name: name,
           description: desc,
           uuid: packUuid,
-          version: version,
-          min_engine_version: minEngine
+          version: version
         },
         modules: [{
           type: MODULE_TYPES[type],
@@ -428,6 +440,7 @@
           version: version
         }]
       };
+      if (type !== 'world') manifest.header.min_engine_version = minEngine;
 
       if (type === 'resource') {
         var scope = getVal('fScope');
@@ -439,7 +452,7 @@
         manifest.modules.push({
           type: 'script',
           uuid: scriptUuid,
-          version: [1, 0, 0],
+          version: fmtVer === 3 ? '1.0.0' : [1, 0, 0],
           entry: scriptEntry
         });
         manifest.dependencies = [

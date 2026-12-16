@@ -23,16 +23,17 @@
    ============================================================ */
 
 :root {
-  --panel-bg: #f2ead9;
-  --panel-chip: #fbf6ea;
-  --panel-line: rgba(42, 28, 20, 0.16);
-  --panel-line-strong: #cfc4ae;
-  --panel-text: #2a1c14;
-  --panel-muted: #5b4a3c;
-  --panel-label: #6b5745;
-  --panel-accent: #9c1610;
-  --panel-code-bg: #1a0f0c;
-  --panel-code-text: #f5ecd9;
+  --panel-bg: #f6efe2;
+  --panel-chip: #fffaf0;
+  --panel-line: rgba(42, 28, 20, 0.24);
+  --panel-line-strong: #bfa98b;
+  --panel-text: #1a100b;
+  --panel-muted: #36271d;
+  --panel-label: #36271d;
+  --panel-accent: #a6140e;
+  --panel-value: #8a4f00;
+  --panel-code-bg: #120b09;
+  --panel-code-text: #fff8eb;
 }
 
 /* ------------------------------------------------------------
@@ -201,9 +202,42 @@
 .cmd-type-btn.active,
 .exp-type-btn.active,
 .format-tab.active,
-.discount-btn.active {
-  color: var(--cream);
+.discount-btn.active,
+.target-preset.active,
+.clear-btn.active {
+  color: #ffffff;
   background: var(--panel-accent);
+  border-color: var(--panel-accent);
+}
+
+/* High-contrast result numbers inside paper panels */
+.tool-card-main .result-value,
+.result-card .value,
+.block-count-item .bcount,
+.effect-preview-name {
+  color: var(--panel-value);
+}
+
+.tool-card-main .block-name,
+.tool-card-main .block-count-item .bname,
+.tool-card-main .material-table td {
+  color: var(--panel-text);
+  font-weight: 600;
+}
+
+.tool-card-main .material-table th {
+  color: var(--panel-muted);
+  font-weight: 700;
+}
+
+.tool-card-main .btn-secondary {
+  color: var(--panel-text);
+  background: var(--panel-chip);
+  border: 1px solid var(--panel-line-strong);
+}
+
+.tool-card-main .btn-secondary:hover {
+  color: var(--panel-accent);
   border-color: var(--panel-accent);
 }
 

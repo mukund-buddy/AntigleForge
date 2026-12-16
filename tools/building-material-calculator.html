@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Building Material Calculator — AntigleForge</title>
     <link rel="canonical" href="https://antigleforge.pages.dev/tools/building-material-calculator.html">
-    <meta name="description" content="Free Minecraft building material calculator. Upload .mcstructure or .litematic files to count all blocks, or calculate materials for any shape.">
+    <meta name="description" content="Free Minecraft building material calculator for Bedrock 26.70 & Java. Upload .mcstructure, .litematic, .schem, .schematic or .nbt files to count exact blocks, stacks & shulkers.">
     <meta name="keywords" content="minecraft, building material calculator, block calculator, mcstructure, litematica, structure export, bedrock, java">
     <meta property="og:title" content="Building Material Calculator — AntigleForge">
     <meta property="og:description" content="Upload structure files or calculate materials for any shape">
@@ -117,7 +117,7 @@
                         <h2>Upload Structure File</h2>
                     </div>
                     <p style="color:var(--text-secondary);font-size:13px;margin:0 0 16px;line-height:1.7">
-                        Upload a <strong>.mcstructure</strong> (Bedrock) or <strong>.litematic</strong> (Java) file. The tool will extract every block and give you a complete material list.
+                        Upload a <strong>.mcstructure</strong> (Bedrock), <strong>.litematic</strong>, <strong>.schem</strong>, <strong>.schematic</strong>, or <strong>.nbt</strong> (Java) structure file. The tool extracts every block locally and builds a complete shopping list with raw materials.
                     </p>
 
                     <div class="upload-zone" id="uploadZone">
@@ -125,8 +125,8 @@
                             <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5H10L11.5 7H18A2.5 2.5 0 0 1 20.5 9.5V16.5A2.5 2.5 0 0 1 18 19H6A2.5 2.5 0 0 1 3.5 16.5V7.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12H16M12 8V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                         </div>
                         <div class="title">Drop your structure file here</div>
-                        <div class="subtitle">.mcstructure (Bedrock) or .litematic (Java) — or click to browse</div>
-                        <input type="file" id="fileInput" accept=".mcstructure,.litematic,.nbt">
+                        <div class="subtitle">.mcstructure, .litematic, .schem, .schematic, .nbt — or click to browse</div>
+                        <input type="file" id="fileInput" accept=".mcstructure,.litematic,.schem,.schematic,.nbt">
                     </div>
 
                     <div class="file-info" id="fileInfo">
@@ -301,7 +301,7 @@
                                 <button class="btn btn-primary" onclick="exportLitematic()">Download .litematic</button>
                             </div>
                         </div>
-                        <div id="exportNote" style="font-size:11px;color:var(--text-muted);margin-top:12px;text-align:center"></div>
+                        <div id="exportNote" style="font-size:11px;color:var(--text-muted);margin-top:12px;text-align:center">Want to build your schematic in Bedrock Survival with a 3D Armor-Stand overlay? Try our companion <a href="https://not-gaming-playz.pages.dev/tools/holopack-converter/" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">HoloPack Converter on The Antigle ↗</a>.</div>
                     </div>
                 </div>
             </div>
@@ -312,15 +312,16 @@
     <script src="../assets/js/performance.js?v=5"></script>
     <script src="../assets/js/main.js?v=5"></script>
     <script src="../assets/js/components.js?v=5"></script>
+    <script src="../assets/js/structure-core.js?v=1"></script>
     <script>
     /* ========================================
        BLOCK DATABASE — ALL MINECRAFT BLOCKS
     ======================================== */
     const BLOCK_CATEGORIES = {
-        'Stone & Variants': ['minecraft:stone','minecraft:cobblestone','minecraft:stone_bricks','minecraft:deepslate_bricks','minecraft:cobbled_deepslate','minecraft:smooth_stone','minecraft:granite','minecraft:diorite','minecraft:andesite','minecraft:tuff','minecraft:calcite','minecraft:dripstone_block','minecraft:bricks','minecraft:mossy_stone_bricks','minecraft:cracked_stone_bricks','minecraft:chiseled_stone_bricks','minecraft:polished_granite','minecraft:polished_diorite','minecraft:polished_andesite','minecraft:infested_stone','minecraft:infested_cobblestone','minecraft:infested_stone_bricks','minecraft:infested_mossy_stone_bricks','minecraft:infested_cracked_stone_bricks','minecraft:infested_chiseled_stone_bricks','minecraft:deepslate','minecraft:cobbled_deepslate','minecraft:polished_deepslate','minecraft:deepslate_bricks','minecraft:cracked_deepslate_bricks','minecraft:deepslate_tiles','minecraft:cracked_deepslate_tiles','minecraft:chiseled_deepslate','minecraft:reinforced_deepslate','minecraft:mossy_cobblestone','minecraft:smooth_stone_slab','minecraft:stone_slab','minecraft:stone_brick_slab','minecraft:mossy_stone_brick_slab','minecraft:andesite_slab','minecraft:diorite_slab','minecraft:granite_slab','minecraft:cut_sandstone','minecraft:smooth_sandstone','minecraft:chiseled_sandstone','minecraft:cut_red_sandstone','minecraft:smooth_red_sandstone','minecraft:chiseled_red_sandstone','minecraft:stone_stairs','minecraft:stone_brick_stairs','minecraft:mossy_stone_brick_stairs','minecraft:cobblestone_stairs','minecraft:stone_brick_wall','minecraft:mossy_stone_brick_wall','minecraft:cobblestone_wall','minecraft:granite_wall','minecraft:diorite_wall','minecraft:andesite_wall','minecraft:deepslate_brick_wall','minecraft:deepslate_tile_wall','minecraft:polished_deepslate_wall','minecraft:stone_button','minecraft:stone_pressure_plate','minecraft:lever','minecraft:tripwire_hook','minecraft:tripwire'],
-        'Wood & Planks': ['minecraft:oak_planks','minecraft:spruce_planks','minecraft:birch_planks','minecraft:jungle_planks','minecraft:acacia_planks','minecraft:dark_oak_planks','minecraft:mangrove_planks','minecraft:cherry_planks','minecraft:bamboo_planks','minecraft:crimson_planks','minecraft:warped_planks','minecraft:oak_log','minecraft:spruce_log','minecraft:birch_log','minecraft:jungle_log','minecraft:acacia_log','minecraft:dark_oak_log','minecraft:mangrove_log','minecraft:cherry_log','minecraft:bamboo_block','minecraft:crimson_stem','minecraft:warped_stem','minecraft:oak_wood','minecraft:spruce_wood','minecraft:birch_wood','minecraft:jungle_wood','minecraft:acacia_wood','minecraft:dark_oak_wood','minecraft:mangrove_wood','minecraft:cherry_wood','minecraft:bamboo_mosaic','minecraft:stripped_oak_log','minecraft:stripped_spruce_log','minecraft:stripped_birch_log','minecraft:stripped_jungle_log','minecraft:stripped_acacia_log','minecraft:stripped_dark_oak_log','minecraft:stripped_mangrove_log','minecraft:stripped_cherry_log','minecraft:stripped_bamboo_block','minecraft:stripped_crimson_stem','minecraft:stripped_warped_stem','minecraft:stripped_oak_wood','minecraft:stripped_spruce_wood','minecraft:stripped_birch_wood','minecraft:stripped_jungle_wood','minecraft:stripped_acacia_wood','minecraft:stripped_dark_oak_wood','minecraft:stripped_mangrove_wood','minecraft:stripped_cherry_wood','minecraft:oak_slab','minecraft:spruce_slab','minecraft:birch_slab','minecraft:jungle_slab','minecraft:acacia_slab','minecraft:dark_oak_slab','minecraft:mangrove_slab','minecraft:cherry_slab','minecraft:bamboo_slab','minecraft:bamboo_mosaic_slab','minecraft:crimson_slab','minecraft:warped_slab','minecraft:oak_stairs','minecraft:spruce_stairs','minecraft:birch_stairs','minecraft:jungle_stairs','minecraft:acacia_stairs','minecraft:dark_oak_stairs','minecraft:mangrove_stairs','minecraft:cherry_stairs','minecraft:bamboo_stairs','minecraft:bamboo_mosaic_stairs','minecraft:crimson_stairs','minecraft:warped_stairs','minecraft:oak_fence','minecraft:spruce_fence','minecraft:birch_fence','minecraft:jungle_fence','minecraft:acacia_fence','minecraft:dark_oak_fence','minecraft:mangrove_fence','minecraft:cherry_fence','minecraft:bamboo_fence','minecraft:crimson_fence','minecraft:warped_fence','minecraft:oak_fence_gate','minecraft:spruce_fence_gate','minecraft:birch_fence_gate','minecraft:jungle_fence_gate','minecraft:acacia_fence_gate','minecraft:dark_oak_fence_gate','minecraft:mangrove_fence_gate','minecraft:cherry_fence_gate','minecraft:bamboo_fence_gate','minecraft:crimson_fence_gate','minecraft:warped_fence_gate','minecraft:oak_door','minecraft:spruce_door','minecraft:birch_door','minecraft:jungle_door','minecraft:acacia_door','minecraft:dark_oak_door','minecraft:mangrove_door','minecraft:cherry_door','minecraft:bamboo_door','minecraft:crimson_door','minecraft:warped_door','minecraft:oak_trapdoor','minecraft:spruce_trapdoor','minecraft:birch_trapdoor','minecraft:jungle_trapdoor','minecraft:acacia_trapdoor','minecraft:dark_oak_trapdoor','minecraft:mangrove_trapdoor','minecraft:cherry_trapdoor','minecraft:bamboo_trapdoor','minecraft:crimson_trapdoor','minecraft:warped_trapdoor','minecraft:oak_button','minecraft:spruce_button','minecraft:birch_button','minecraft:jungle_button','minecraft:acacia_button','minecraft:dark_oak_button','minecraft:mangrove_button','minecraft:cherry_button','minecraft:bamboo_button','minecraft:crimson_button','minecraft:warped_button','minecraft:oak_pressure_plate','minecraft:spruce_pressure_plate','minecraft:birch_pressure_plate','minecraft:jungle_pressure_plate','minecraft:acacia_pressure_plate','minecraft:dark_oak_pressure_plate','minecraft:mangrove_pressure_plate','minecraft:cherry_pressure_plate','minecraft:bamboo_pressure_plate','minecraft:crimson_pressure_plate','minecraft:warped_pressure_plate','minecraft:oak_sign','minecraft:spruce_sign','minecraft:birch_sign','minecraft:jungle_sign','minecraft:acacia_sign','minecraft:dark_oak_sign','minecraft:mangrove_sign','minecraft:cherry_sign','minecraft:bamboo_sign','minecraft:crimson_sign','minecraft:warped_sign','minecraft:oak_wall_sign','minecraft:spruce_wall_sign','minecraft:birch_wall_sign','minecraft:jungle_wall_sign','minecraft:acacia_wall_sign','minecraft:dark_oak_wall_sign','minecraft:mangrove_wall_sign','minecraft:cherry_wall_sign','minecraft:bamboo_wall_sign','minecraft:crimson_wall_sign','minecraft:warped_wall_sign','minecraft:oak_hanging_sign','minecraft:spruce_hanging_sign','minecraft:birch_hanging_sign','minecraft:jungle_hanging_sign','minecraft:acacia_hanging_sign','minecraft:dark_oak_hanging_sign','minecraft:mangrove_hanging_sign','minecraft:cherry_hanging_sign','minecraft:bamboo_hanging_sign','minecraft:crimson_hanging_sign','minecraft:warped_hanging_sign','minecraft:oak_wall_hanging_sign','minecraft:spruce_wall_hanging_sign','minecraft:birch_wall_hanging_sign','minecraft:jungle_wall_hanging_sign','minecraft:acacia_wall_hanging_sign','minecraft:dark_oak_wall_hanging_sign','minecraft:mangrove_wall_hanging_sign','minecraft:cherry_wall_hanging_sign','minecraft:bamboo_wall_hanging_sign','minecraft:crimson_wall_hanging_sign','minecraft:warped_wall_hanging_sign','minecraft:bookshelf','minecraft:crafting_table','minecraft:cartography_table','minecraft:fletching_table','minecraft:smithing_table','minecraft:loom','minecraft:composter','minecraft:barrel','minecraft:beehive','minecraft:bee_nest'],
-        'Natural': ['minecraft:dirt','minecraft:coarse_dirt','minecraft:rooted_dirt','minecraft:dirt_path','minecraft:grass_block','minecraft:mycelium','minecraft:podzol','minecraft:crimson_nylium','minecraft:warped_nylium','minecraft:sand','minecraft:red_sand','minecraft:gravel','minecraft:clay','minecraft:snow_block','minecraft:ice','minecraft:blue_ice','minecraft:packed_ice','minecraft:moss_block','minecraft:mud','minecraft:mangrove_roots','minecraft:muddy_mangrove_roots','minecraft:soul_sand','minecraft:soul_soil','minecraft:bone_block','minecraft:coal_block','minecraft:raw_iron_block','minecraft:raw_gold_block','minecraft:raw_copper_block','minecraft:honeycomb_block','minecraft:dried_kelp_block','minecraft:bone_block','minecraft:quartz_block','minecraft:quartz_bricks','minecraft:quartz_pillar','minecraft:chiseled_quartz_block','minecraft:smooth_quartz','minecraft:smooth_quartz_slab','minecraft:quartz_slab','minecraft:quartz_stairs','minecraft:prismarine','minecraft:prismarine_bricks','minecraft:dark_prismarine','minecraft:prismarine_slab','minecraft:prismarine_brick_slab','minecraft:dark_prismarine_slab','minecraft:prismarine_stairs','minecraft:prismarine_brick_stairs','minecraft:dark_prismarine_stairs','minecraft:sea_lantern','minecraft:packed_mud','minecraft:mud_bricks','minecraft:mud_brick_slab','minecraft:mud_brick_stairs','minecraft:mud_brick_wall','minecraft:packed_mud','minecraft:chiseled_nether_bricks','minecraft:cracked_nether_bricks','minecraft:nether_bricks','minecraft:nether_brick_slab','minecraft:nether_brick_stairs','minecraft:nether_brick_wall','minecraft:red_nether_bricks','minecraft:red_nether_brick_slab','minecraft:red_nether_brick_stairs','minecraft:red_nether_brick_wall','minecraft:end_stone','minecraft:end_stone_bricks','minecraft:end_stone_brick_slab','minecraft:end_stone_brick_stairs','minecraft:end_stone_brick_wall','minecraft:purpur_block','minecraft:purpur_pillar','minecraft:purpur_slab','minecraft:purpur_stairs','minecraft:end_rod','minecraft:chorus_plant','minecraft:chorus_flower','minecraft:shroomlight','minecraft:glowstone','minecraft:gilded_blackstone','minecraft:blackstone','minecraft:polished_blackstone','minecraft:polished_blackstone_bricks','minecraft:cracked_polished_blackstone_bricks','minecraft:chiseled_polished_blackstone','minecraft:blackstone_slab','minecraft:polished_blackstone_slab','minecraft:polished_blackstone_brick_slab','minecraft:blackstone_stairs','minecraft:polished_blackstone_stairs','minecraft:polished_blackstone_brick_stairs','minecraft:blackstone_wall','minecraft:polished_blackstone_wall','minecraft:polished_blackstone_brick_wall','minecraft:obsidian','minecraft:crying_obsidian','minecraft:respawn_anchor','minecraft:lodestone','minecraft:ancient_debris','minecraft:nether_gold_ore','minecraft:nether_quartz_ore','minecraft:warped_wart_block','minecraft:warped_nylium','minecraft:warped_roots','minecraft:warped_fungus','minecraft:twisting_vines','minecraft:twisting_vines_plant','minecraft:crimson_wart_block','minecraft:crimson_nylium','minecraft:crimson_roots','minecraft:crimson_fungus','minecraft:weeping_vines','minecraft:weeping_vines_plant','minecraft:bamboo','minecraft:sugar_cane','minecraft:cactus','minecraft:melon','minecraft:pumpkin','minecraft:carved_pumpkin','minecraft:jack_o_lantern','minecraft:hay_block','minecraft:dried_kelp_block','minecraft:bee_nest','minecraft:beehive','minecraft:honey_block','minecraft:honeycomb_block','minecraft:slime_block','minecraft:sculk','minecraft:sculk_vein','minecraft:sculk_catalyst','minecraft:sculk_shrieker','minecraft:sculk_sensor','minecraft:stone','minecraft:granite','minecraft:polished_granite','minecraft:diorite','minecraft:polished_diorite','minecraft:andesite','minecraft:polished_andesite','minecraft:grass_block','minecraft:dirt','minecraft:coarse_dirt','minecraft:cobblestone','minecraft:oak_planks','minecraft:spruce_planks','minecraft:birch_planks','minecraft:jungle_planks','minecraft:acacia_planks','minecraft:dark_oak_planks'],
-        'Ore Blocks': ['minecraft:iron_block','minecraft:gold_block','minecraft:diamond_block','minecraft:emerald_block','minecraft:lapis_block','minecraft:redstone_block','minecraft:coal_block','minecraft:netherite_block','minecraft:copper_block','minecraft:exposed_copper','minecraft:weathered_copper','minecraft:oxidized_copper','minecraft:waxed_copper_block','minecraft:waxed_exposed_copper','minecraft:waxed_weathered_copper','minecraft:waxed_oxidized_copper','minecraft:cut_copper','minecraft:exposed_cut_copper','minecraft:weathered_cut_copper','minecraft:oxidized_cut_copper','minecraft:waxed_cut_copper','minecraft:waxed_exposed_cut_copper','minecraft:waxed_weathered_cut_copper','minecraft:waxed_oxidized_cut_copper','minecraft:cut_copper_slab','minecraft:exposed_cut_copper_slab','minecraft:weathered_cut_copper_slab','minecraft:oxidized_cut_copper_slab','minecraft:waxed_cut_copper_slab','minecraft:waxed_exposed_cut_copper_slab','minecraft:waxed_weathered_cut_copper_slab','minecraft:waxed_oxidized_cut_copper_slab','minecraft:cut_copper_stairs','minecraft:exposed_cut_copper_stairs','minecraft:weathered_cut_copper_stairs','minecraft:oxidized_cut_copper_stairs','minecraft:waxed_cut_copper_stairs','minecraft:waxed_exposed_cut_copper_stairs','minecraft:waxed_weathered_cut_copper_stairs','minecraft:waxed_oxidized_cut_copper_stairs','minecraft:raw_iron_block','minecraft:raw_gold_block','minecraft:raw_copper_block','minecraft:iron_ore','minecraft:deepslate_iron_ore','minecraft:gold_ore','minecraft:deepslate_gold_ore','minecraft:diamond_ore','minecraft:deepslate_diamond_ore','minecraft:emerald_ore','minecraft:deepslate_emerald_ore','minecraft:lapis_ore','minecraft:deepslate_lapis_ore','minecraft:redstone_ore','minecraft:deepslate_redstone_ore','minecraft:coal_ore','minecraft:deepslate_coal_ore','minecraft:nether_gold_ore','minecraft:nether_quartz_ore','minecraft:ancient_debris'],
+        'Stone & Variants': ['minecraft:stone','minecraft:cobblestone','minecraft:stone_bricks','minecraft:deepslate_bricks','minecraft:cobbled_deepslate','minecraft:smooth_stone','minecraft:granite','minecraft:diorite','minecraft:andesite','minecraft:tuff','minecraft:tuff_bricks','minecraft:chiseled_tuff','minecraft:calcite','minecraft:calcite_bricks','minecraft:cinnabar','minecraft:cinnabar_bricks','minecraft:dripstone_block','minecraft:bricks','minecraft:resin_bricks','minecraft:chiseled_resin_bricks','minecraft:resin_block','minecraft:mossy_stone_bricks','minecraft:cracked_stone_bricks','minecraft:chiseled_stone_bricks','minecraft:polished_granite','minecraft:polished_diorite','minecraft:polished_andesite','minecraft:infested_stone','minecraft:infested_cobblestone','minecraft:infested_stone_bricks','minecraft:infested_mossy_stone_bricks','minecraft:infested_cracked_stone_bricks','minecraft:infested_chiseled_stone_bricks','minecraft:deepslate','minecraft:cobbled_deepslate','minecraft:polished_deepslate','minecraft:deepslate_bricks','minecraft:cracked_deepslate_bricks','minecraft:deepslate_tiles','minecraft:cracked_deepslate_tiles','minecraft:chiseled_deepslate','minecraft:reinforced_deepslate','minecraft:mossy_cobblestone','minecraft:smooth_stone_slab','minecraft:stone_slab','minecraft:stone_brick_slab','minecraft:mossy_stone_brick_slab','minecraft:andesite_slab','minecraft:diorite_slab','minecraft:granite_slab','minecraft:cut_sandstone','minecraft:smooth_sandstone','minecraft:chiseled_sandstone','minecraft:cut_red_sandstone','minecraft:smooth_red_sandstone','minecraft:chiseled_red_sandstone','minecraft:stone_stairs','minecraft:stone_brick_stairs','minecraft:mossy_stone_brick_stairs','minecraft:cobblestone_stairs','minecraft:stone_brick_wall','minecraft:mossy_stone_brick_wall','minecraft:cobblestone_wall','minecraft:granite_wall','minecraft:diorite_wall','minecraft:andesite_wall','minecraft:deepslate_brick_wall','minecraft:deepslate_tile_wall','minecraft:polished_deepslate_wall','minecraft:stone_button','minecraft:stone_pressure_plate','minecraft:lever','minecraft:tripwire_hook','minecraft:tripwire'],
+        'Wood & Planks': ['minecraft:oak_planks','minecraft:spruce_planks','minecraft:birch_planks','minecraft:jungle_planks','minecraft:acacia_planks','minecraft:dark_oak_planks','minecraft:mangrove_planks','minecraft:cherry_planks','minecraft:pale_oak_planks','minecraft:poplar_planks','minecraft:bamboo_planks','minecraft:crimson_planks','minecraft:warped_planks','minecraft:oak_log','minecraft:spruce_log','minecraft:birch_log','minecraft:jungle_log','minecraft:acacia_log','minecraft:dark_oak_log','minecraft:mangrove_log','minecraft:cherry_log','minecraft:pale_oak_log','minecraft:poplar_log','minecraft:oak_shelf','minecraft:pale_oak_shelf','minecraft:creaking_heart','minecraft:bamboo_block','minecraft:crimson_stem','minecraft:warped_stem','minecraft:oak_wood','minecraft:spruce_wood','minecraft:birch_wood','minecraft:jungle_wood','minecraft:acacia_wood','minecraft:dark_oak_wood','minecraft:mangrove_wood','minecraft:cherry_wood','minecraft:bamboo_mosaic','minecraft:stripped_oak_log','minecraft:stripped_spruce_log','minecraft:stripped_birch_log','minecraft:stripped_jungle_log','minecraft:stripped_acacia_log','minecraft:stripped_dark_oak_log','minecraft:stripped_mangrove_log','minecraft:stripped_cherry_log','minecraft:stripped_bamboo_block','minecraft:stripped_crimson_stem','minecraft:stripped_warped_stem','minecraft:stripped_oak_wood','minecraft:stripped_spruce_wood','minecraft:stripped_birch_wood','minecraft:stripped_jungle_wood','minecraft:stripped_acacia_wood','minecraft:stripped_dark_oak_wood','minecraft:stripped_mangrove_wood','minecraft:stripped_cherry_wood','minecraft:oak_slab','minecraft:spruce_slab','minecraft:birch_slab','minecraft:jungle_slab','minecraft:acacia_slab','minecraft:dark_oak_slab','minecraft:mangrove_slab','minecraft:cherry_slab','minecraft:bamboo_slab','minecraft:bamboo_mosaic_slab','minecraft:crimson_slab','minecraft:warped_slab','minecraft:oak_stairs','minecraft:spruce_stairs','minecraft:birch_stairs','minecraft:jungle_stairs','minecraft:acacia_stairs','minecraft:dark_oak_stairs','minecraft:mangrove_stairs','minecraft:cherry_stairs','minecraft:bamboo_stairs','minecraft:bamboo_mosaic_stairs','minecraft:crimson_stairs','minecraft:warped_stairs','minecraft:oak_fence','minecraft:spruce_fence','minecraft:birch_fence','minecraft:jungle_fence','minecraft:acacia_fence','minecraft:dark_oak_fence','minecraft:mangrove_fence','minecraft:cherry_fence','minecraft:bamboo_fence','minecraft:crimson_fence','minecraft:warped_fence','minecraft:oak_fence_gate','minecraft:spruce_fence_gate','minecraft:birch_fence_gate','minecraft:jungle_fence_gate','minecraft:acacia_fence_gate','minecraft:dark_oak_fence_gate','minecraft:mangrove_fence_gate','minecraft:cherry_fence_gate','minecraft:bamboo_fence_gate','minecraft:crimson_fence_gate','minecraft:warped_fence_gate','minecraft:oak_door','minecraft:spruce_door','minecraft:birch_door','minecraft:jungle_door','minecraft:acacia_door','minecraft:dark_oak_door','minecraft:mangrove_door','minecraft:cherry_door','minecraft:bamboo_door','minecraft:crimson_door','minecraft:warped_door','minecraft:oak_trapdoor','minecraft:spruce_trapdoor','minecraft:birch_trapdoor','minecraft:jungle_trapdoor','minecraft:acacia_trapdoor','minecraft:dark_oak_trapdoor','minecraft:mangrove_trapdoor','minecraft:cherry_trapdoor','minecraft:bamboo_trapdoor','minecraft:crimson_trapdoor','minecraft:warped_trapdoor','minecraft:oak_button','minecraft:spruce_button','minecraft:birch_button','minecraft:jungle_button','minecraft:acacia_button','minecraft:dark_oak_button','minecraft:mangrove_button','minecraft:cherry_button','minecraft:bamboo_button','minecraft:crimson_button','minecraft:warped_button','minecraft:oak_pressure_plate','minecraft:spruce_pressure_plate','minecraft:birch_pressure_plate','minecraft:jungle_pressure_plate','minecraft:acacia_pressure_plate','minecraft:dark_oak_pressure_plate','minecraft:mangrove_pressure_plate','minecraft:cherry_pressure_plate','minecraft:bamboo_pressure_plate','minecraft:crimson_pressure_plate','minecraft:warped_pressure_plate','minecraft:oak_sign','minecraft:spruce_sign','minecraft:birch_sign','minecraft:jungle_sign','minecraft:acacia_sign','minecraft:dark_oak_sign','minecraft:mangrove_sign','minecraft:cherry_sign','minecraft:bamboo_sign','minecraft:crimson_sign','minecraft:warped_sign','minecraft:oak_wall_sign','minecraft:spruce_wall_sign','minecraft:birch_wall_sign','minecraft:jungle_wall_sign','minecraft:acacia_wall_sign','minecraft:dark_oak_wall_sign','minecraft:mangrove_wall_sign','minecraft:cherry_wall_sign','minecraft:bamboo_wall_sign','minecraft:crimson_wall_sign','minecraft:warped_wall_sign','minecraft:oak_hanging_sign','minecraft:spruce_hanging_sign','minecraft:birch_hanging_sign','minecraft:jungle_hanging_sign','minecraft:acacia_hanging_sign','minecraft:dark_oak_hanging_sign','minecraft:mangrove_hanging_sign','minecraft:cherry_hanging_sign','minecraft:bamboo_hanging_sign','minecraft:crimson_hanging_sign','minecraft:warped_hanging_sign','minecraft:oak_wall_hanging_sign','minecraft:spruce_wall_hanging_sign','minecraft:birch_wall_hanging_sign','minecraft:jungle_wall_hanging_sign','minecraft:acacia_wall_hanging_sign','minecraft:dark_oak_wall_hanging_sign','minecraft:mangrove_wall_hanging_sign','minecraft:cherry_wall_hanging_sign','minecraft:bamboo_wall_hanging_sign','minecraft:crimson_wall_hanging_sign','minecraft:warped_wall_hanging_sign','minecraft:bookshelf','minecraft:crafting_table','minecraft:cartography_table','minecraft:fletching_table','minecraft:smithing_table','minecraft:loom','minecraft:composter','minecraft:barrel','minecraft:beehive','minecraft:bee_nest'],
+        'Natural': ['minecraft:dirt','minecraft:coarse_dirt','minecraft:rooted_dirt','minecraft:dirt_path','minecraft:grass_block','minecraft:mycelium','minecraft:podzol','minecraft:crimson_nylium','minecraft:warped_nylium','minecraft:sand','minecraft:red_sand','minecraft:gravel','minecraft:clay','minecraft:snow_block','minecraft:snow_bricks','minecraft:ice','minecraft:blue_ice','minecraft:packed_ice','minecraft:packed_ice_bricks','minecraft:brittle_ice','minecraft:ice_crystals','minecraft:sulfur_block','minecraft:sulfur_bricks','minecraft:moss_block','minecraft:pale_moss_block','minecraft:mud','minecraft:mangrove_roots','minecraft:muddy_mangrove_roots','minecraft:soul_sand','minecraft:soul_soil','minecraft:bone_block','minecraft:coal_block','minecraft:raw_iron_block','minecraft:raw_gold_block','minecraft:raw_copper_block','minecraft:honeycomb_block','minecraft:dried_kelp_block','minecraft:quartz_block','minecraft:quartz_bricks','minecraft:quartz_pillar','minecraft:chiseled_quartz_block','minecraft:smooth_quartz','minecraft:smooth_quartz_slab','minecraft:quartz_slab','minecraft:quartz_stairs','minecraft:prismarine','minecraft:prismarine_bricks','minecraft:dark_prismarine','minecraft:prismarine_slab','minecraft:prismarine_brick_slab','minecraft:dark_prismarine_slab','minecraft:prismarine_stairs','minecraft:prismarine_brick_stairs','minecraft:dark_prismarine_stairs','minecraft:sea_lantern','minecraft:packed_mud','minecraft:mud_bricks','minecraft:mud_brick_slab','minecraft:mud_brick_stairs','minecraft:mud_brick_wall','minecraft:chiseled_nether_bricks','minecraft:cracked_nether_bricks','minecraft:nether_bricks','minecraft:nether_brick_slab','minecraft:nether_brick_stairs','minecraft:nether_brick_wall','minecraft:red_nether_bricks','minecraft:red_nether_brick_slab','minecraft:red_nether_brick_stairs','minecraft:red_nether_brick_wall','minecraft:end_stone','minecraft:end_stone_bricks','minecraft:end_stone_brick_slab','minecraft:end_stone_brick_stairs','minecraft:end_stone_brick_wall','minecraft:purpur_block','minecraft:purpur_pillar','minecraft:purpur_slab','minecraft:purpur_stairs','minecraft:end_rod','minecraft:chorus_plant','minecraft:chorus_flower','minecraft:shroomlight','minecraft:glowstone','minecraft:gilded_blackstone','minecraft:blackstone','minecraft:polished_blackstone','minecraft:polished_blackstone_bricks','minecraft:cracked_polished_blackstone_bricks','minecraft:chiseled_polished_blackstone','minecraft:blackstone_slab','minecraft:polished_blackstone_slab','minecraft:polished_blackstone_brick_slab','minecraft:blackstone_stairs','minecraft:polished_blackstone_stairs','minecraft:polished_blackstone_brick_stairs','minecraft:blackstone_wall','minecraft:polished_blackstone_wall','minecraft:polished_blackstone_brick_wall','minecraft:obsidian','minecraft:crying_obsidian','minecraft:respawn_anchor','minecraft:lodestone','minecraft:ancient_debris','minecraft:nether_gold_ore','minecraft:nether_quartz_ore','minecraft:warped_wart_block','minecraft:warped_roots','minecraft:warped_fungus','minecraft:twisting_vines','minecraft:twisting_vines_plant','minecraft:crimson_wart_block','minecraft:crimson_roots','minecraft:crimson_fungus','minecraft:weeping_vines','minecraft:weeping_vines_plant','minecraft:bamboo','minecraft:sugar_cane','minecraft:cactus','minecraft:melon','minecraft:pumpkin','minecraft:carved_pumpkin','minecraft:jack_o_lantern','minecraft:hay_block','minecraft:bee_nest','minecraft:beehive','minecraft:honey_block','minecraft:slime_block','minecraft:sculk','minecraft:sculk_vein','minecraft:sculk_catalyst','minecraft:sculk_shrieker','minecraft:sculk_sensor'],
+        'Ore Blocks': ['minecraft:iron_block','minecraft:gold_block','minecraft:diamond_block','minecraft:emerald_block','minecraft:lapis_block','minecraft:redstone_block','minecraft:coal_block','minecraft:netherite_block','minecraft:copper_block','minecraft:exposed_copper','minecraft:weathered_copper','minecraft:oxidized_copper','minecraft:waxed_copper_block','minecraft:waxed_exposed_copper','minecraft:waxed_weathered_copper','minecraft:waxed_oxidized_copper','minecraft:cut_copper','minecraft:chiseled_copper','minecraft:copper_grate','minecraft:copper_bulb','minecraft:copper_door','minecraft:copper_trapdoor','minecraft:exposed_cut_copper','minecraft:weathered_cut_copper','minecraft:oxidized_cut_copper','minecraft:waxed_cut_copper','minecraft:waxed_exposed_cut_copper','minecraft:waxed_weathered_cut_copper','minecraft:waxed_oxidized_cut_copper','minecraft:cut_copper_slab','minecraft:exposed_cut_copper_slab','minecraft:weathered_cut_copper_slab','minecraft:oxidized_cut_copper_slab','minecraft:waxed_cut_copper_slab','minecraft:waxed_exposed_cut_copper_slab','minecraft:waxed_weathered_cut_copper_slab','minecraft:waxed_oxidized_cut_copper_slab','minecraft:cut_copper_stairs','minecraft:exposed_cut_copper_stairs','minecraft:weathered_cut_copper_stairs','minecraft:oxidized_cut_copper_stairs','minecraft:waxed_cut_copper_stairs','minecraft:waxed_exposed_cut_copper_stairs','minecraft:waxed_weathered_cut_copper_stairs','minecraft:waxed_oxidized_cut_copper_stairs','minecraft:raw_iron_block','minecraft:raw_gold_block','minecraft:raw_copper_block','minecraft:iron_ore','minecraft:deepslate_iron_ore','minecraft:gold_ore','minecraft:deepslate_gold_ore','minecraft:diamond_ore','minecraft:deepslate_diamond_ore','minecraft:emerald_ore','minecraft:deepslate_emerald_ore','minecraft:lapis_ore','minecraft:deepslate_lapis_ore','minecraft:redstone_ore','minecraft:deepslate_redstone_ore','minecraft:coal_ore','minecraft:deepslate_coal_ore','minecraft:nether_gold_ore','minecraft:nether_quartz_ore','minecraft:ancient_debris'],
         'Colored Blocks': ['minecraft:white_concrete','minecraft:orange_concrete','minecraft:magenta_concrete','minecraft:light_blue_concrete','minecraft:yellow_concrete','minecraft:lime_concrete','minecraft:pink_concrete','minecraft:gray_concrete','minecraft:light_gray_concrete','minecraft:cyan_concrete','minecraft:purple_concrete','minecraft:blue_concrete','minecraft:brown_concrete','minecraft:green_concrete','minecraft:red_concrete','minecraft:black_concrete','minecraft:white_concrete_powder','minecraft:orange_concrete_powder','minecraft:magenta_concrete_powder','minecraft:light_blue_concrete_powder','minecraft:yellow_concrete_powder','minecraft:lime_concrete_powder','minecraft:pink_concrete_powder','minecraft:gray_concrete_powder','minecraft:light_gray_concrete_powder','minecraft:cyan_concrete_powder','minecraft:purple_concrete_powder','minecraft:blue_concrete_powder','minecraft:brown_concrete_powder','minecraft:green_concrete_powder','minecraft:red_concrete_powder','minecraft:black_concrete_powder','minecraft:white_terracotta','minecraft:orange_terracotta','minecraft:magenta_terracotta','minecraft:light_blue_terracotta','minecraft:yellow_terracotta','minecraft:lime_terracotta','minecraft:pink_terracotta','minecraft:gray_terracotta','minecraft:light_gray_terracotta','minecraft:cyan_terracotta','minecraft:purple_terracotta','minecraft:blue_terracotta','minecraft:brown_terracotta','minecraft:green_terracotta','minecraft:red_terracotta','minecraft:black_terracotta','minecraft:terracotta','minecraft:white_glazed_terracotta','minecraft:orange_glazed_terracotta','minecraft:magenta_glazed_terracotta','minecraft:light_blue_glazed_terracotta','minecraft:yellow_glazed_terracotta','minecraft:lime_glazed_terracotta','minecraft:pink_glazed_terracotta','minecraft:gray_glazed_terracotta','minecraft:light_gray_glazed_terracotta','minecraft:cyan_glazed_terracotta','minecraft:purple_glazed_terracotta','minecraft:blue_glazed_terracotta','minecraft:brown_glazed_terracotta','minecraft:green_glazed_terracotta','minecraft:red_glazed_terracotta','minecraft:black_glazed_terracotta','minecraft:white_wool','minecraft:orange_wool','minecraft:magenta_wool','minecraft:light_blue_wool','minecraft:yellow_wool','minecraft:lime_wool','minecraft:pink_wool','minecraft:gray_wool','minecraft:light_gray_wool','minecraft:cyan_wool','minecraft:purple_wool','minecraft:blue_wool','minecraft:brown_wool','minecraft:green_wool','minecraft:red_wool','minecraft:black_wool','minecraft:white_carpet','minecraft:orange_carpet','minecraft:magenta_carpet','minecraft:light_blue_carpet','minecraft:yellow_carpet','minecraft:lime_carpet','minecraft:pink_carpet','minecraft:gray_carpet','minecraft:light_gray_carpet','minecraft:cyan_carpet','minecraft:purple_carpet','minecraft:blue_carpet','minecraft:brown_carpet','minecraft:green_carpet','minecraft:red_carpet','minecraft:black_carpet','minecraft:white_stained_glass','minecraft:orange_stained_glass','minecraft:magenta_stained_glass','minecraft:light_blue_stained_glass','minecraft:yellow_stained_glass','minecraft:lime_stained_glass','minecraft:pink_stained_glass','minecraft:gray_stained_glass','minecraft:light_gray_stained_glass','minecraft:cyan_stained_glass','minecraft:purple_stained_glass','minecraft:blue_stained_glass','minecraft:brown_stained_glass','minecraft:green_stained_glass','minecraft:red_stained_glass','minecraft:black_stained_glass','minecraft:white_stained_glass_pane','minecraft:orange_stained_glass_pane','minecraft:magenta_stained_glass_pane','minecraft:light_blue_stained_glass_pane','minecraft:yellow_stained_glass_pane','minecraft:lime_stained_glass_pane','minecraft:pink_stained_glass_pane','minecraft:gray_stained_glass_pane','minecraft:light_gray_stained_glass_pane','minecraft:cyan_stained_glass_pane','minecraft:purple_stained_glass_pane','minecraft:blue_stained_glass_pane','minecraft:brown_stained_glass_pane','minecraft:green_stained_glass_pane','minecraft:red_stained_glass_pane','minecraft:black_stained_glass_pane','minecraft:shulker_box','minecraft:white_shulker_box','minecraft:orange_shulker_box','minecraft:magenta_shulker_box','minecraft:light_blue_shulker_box','minecraft:yellow_shulker_box','minecraft:lime_shulker_box','minecraft:pink_shulker_box','minecraft:gray_shulker_box','minecraft:light_gray_shulker_box','minecraft:cyan_shulker_box','minecraft:purple_shulker_box','minecraft:blue_shulker_box','minecraft:brown_shulker_box','minecraft:green_shulker_box','minecraft:red_shulker_box','minecraft:black_shulker_box','minecraft:bed','minecraft:white_bed','minecraft:orange_bed','minecraft:magenta_bed','minecraft:light_blue_bed','minecraft:yellow_bed','minecraft:lime_bed','minecraft:pink_bed','minecraft:gray_bed','minecraft:light_gray_bed','minecraft:cyan_bed','minecraft:purple_bed','minecraft:blue_bed','minecraft:brown_bed','minecraft:green_bed','minecraft:red_bed','minecraft:black_bed','minecraft:candle','minecraft:white_candle','minecraft:orange_candle','minecraft:magenta_candle','minecraft:light_blue_candle','minecraft:yellow_candle','minecraft:lime_candle','minecraft:pink_candle','minecraft:gray_candle','minecraft:light_gray_candle','minecraft:cyan_candle','minecraft:purple_candle','minecraft:blue_candle','minecraft:brown_candle','minecraft:green_candle','minecraft:red_candle','minecraft:black_candle'],
         'Glass & Panes': ['minecraft:glass','minecraft:glass_pane','minecraft:tinted_glass'],
         'Special': ['minecraft:enchanting_table','minecraft:brewing_stand','minecraft:cauldron','minecraft:anvil','minecraft:chipped_anvil','minecraft:damaged_anvil','minecraft:beacon','minecraft:conduit','minecraft:daylight_detector','minecraft:jukebox','minecraft:note_block','minecraft:chest','minecraft:trapped_chest','minecraft:ender_chest','minecraft:barrel','minecraft:dropper','minecraft:dispenser','minecraft:hopper','minecraft:shulker_box','minecraft:lightning_rod','minecraft:campfire','minecraft:soul_campfire','minecraft:torch','minecraft:soul_torch','minecraft:lantern','minecraft:soul_lantern','minecraft:redstone_lamp','minecraft:redstone_torch','minecraft:redstone_wire','minecraft:piston','minecraft:sticky_piston','minecraft:observer','minecraft:dispenser','minecraft:dropper','minecraft:hopper','minecraft:comparator','minecraft:repeater','minecraft:target','minecraft:slime_block','minecraft:honey_block','minecraft:honeycomb_block','minecraft:sea_pickle','minecraft:turtle_egg','minecraft:sniffer_egg','minecraft:decorated_pot','minecraft:suspicious_gravel','minecraft:suspicious_sand','minecraft:trial_spawner','minecraft:vault','minecraft:heavy_core','minecraft:cherry_leaves','minecraft:oak_leaves','minecraft:spruce_leaves','minecraft:birch_leaves','minecraft:jungle_leaves','minecraft:acacia_leaves','minecraft:dark_oak_leaves','minecraft:mangrove_leaves','minecraft:azalea_leaves','minecraft:flowering_azalea_leaves','minecraft:oak_sapling','minecraft:spruce_sapling','minecraft:birch_sapling','minecraft:jungle_sapling','minecraft:acacia_sapling','minecraft:dark_oak_sapling','minecraft:mangrove_propagule','minecraft:cherry_sapling','minecraft:azalea','minecraft:flowering_azalea','minecraft:flower','minecraft:grass','minecraft:tall_grass','minecraft:fern','minecraft:large_fern','minecraft:dead_bush','minecraft:dandelion','minecraft:poppy','minecraft:blue_orchid','minecraft:allium','minecraft:azure_bluet','minecraft:red_tulip','minecraft:orange_tulip','minecraft:white_tulip','minecraft:pink_tulip','minecraft:oxeye_daisy','minecraft:cornflower','minecraft:lily_of_the_valley','minecraft:wither_rose','minecraft:spore_blossom','minecraft:brown_mushroom','minecraft:red_mushroom','minecraft:crimson_fungus','minecraft:warped_fungus','minecraft:crimson_roots','minecraft:warped_roots','minecraft:nether_sprouts','minecraft:bamboo','minecraft:sugar_cane','minecraft:cactus','minecraft:melon','minecraft:pumpkin','minecraft:carved_pumpkin','minecraft:jack_o_lantern','minecraft:hay_block','minecraft:dried_kelp_block','minecraft:cocoa','minecraft:sea_pickle','minecraft:turtle_egg','minecraft:dragon_egg']
@@ -382,13 +383,13 @@
     function getBlockConversion(blockId) {
         const name = blockId.replace('minecraft:', '');
         if(BLOCK_CONVERSIONS[name]) return BLOCK_CONVERSIONS[name];
-        if(name.includes('_planks')) return { source: blockId.replace('_planks','_log').replace('minecraft:','minecraft:'), method: 'Crafting (1 log = 4 planks)', ratio: 4 };
-        if(name.includes('_slab')) return { source: 'Full blocks', method: 'Crafting (3 blocks = 6 slabs)', ratio: 2 };
-        if(name.includes('_stairs')) return { source: 'Full blocks', method: 'Crafting (6 blocks = 4 stairs)', ratio: 1.5 };
-        if(name.includes('_stairs')) return { source: 'Full blocks', method: 'Crafting (6 blocks = 4 stairs)', ratio: 1.5 };
+        if(name.includes('_planks')) return { source: blockId.replace('_planks','_log'), method: 'Crafting (1 log = 4 planks)', ratio: 0.25 };
+        if(name.includes('_slab')) return { source: 'Full blocks', method: 'Crafting (3 blocks = 6 slabs)', ratio: 0.5 };
+        if(name.includes('_stairs')) return { source: 'Full blocks', method: 'Crafting (6 blocks = 4 stairs, or 1:1 Stonecutter)', ratio: 1.5 };
+        if(name.includes('resin_bricks')) return { source: 'Resin Clumps', method: 'Smelt clumps -> 4 Resin Bricks -> block', ratio: 4 };
         if(name.includes('_concrete')) return { source: 'Concrete Powder', method: 'Concrete powder + water', ratio: 1 };
         if(name.includes('_concrete_powder')) return { source: 'Sand + Gravel + Dye', method: 'Crafting (8 blocks + dye)', ratio: 1 };
-        if(name.includes('_terracotta')) return { source: 'Clay', method: 'Furnace smelting (clay ball)', ratio: 1 };
+        if(name.includes('_terracotta')) return { source: 'Clay', method: 'Furnace smelting (clay block)', ratio: 1 };
         if(name.includes('_glazed_terracotta')) return { source: 'Terracotta', method: 'Furnace smelting (terracotta)', ratio: 1 };
         if(name.includes('_wool')) return { source: 'String', method: 'Crafting (4 string = 1 wool)', ratio: 4 };
         if(name.includes('_carpet')) return { source: 'Wool', method: 'Crafting (2 wool = 3 carpet)', ratio: 0.67 };
@@ -396,300 +397,14 @@
         if(name.includes('_stained_glass_pane')) return { source: 'Glass Panes + Dye', method: 'Crafting (8 panes + dye)', ratio: 1 };
         if(name.includes('shulker_box')) return { source: 'Shulker Shell', method: 'Crafting (2 shells + 1 chest)', ratio: 1 };
         if(name.includes('_log') || name.includes('_stem')) return { source: 'Tree farming', method: 'Axe harvesting', ratio: 1 };
-        if(name.includes('_wood')) return { source: 'Logs', method: 'Crafting (4 logs = 3 wood)', ratio: 1.33 };
+        if(name.includes('_wood')) return { source: 'Logs', method: 'Crafting (4 logs = 3 wood)', ratio: 1.34 };
         if(name.includes('_leaves')) return { source: 'Tree', method: 'Shears or silk touch', ratio: 1 };
         if(name.includes('_sapling')) return { source: 'Leaves', method: 'Breaking leaves', ratio: 1 };
-        return { source: 'Crafting/Smelting', method: 'See wiki for recipe', ratio: 1 };
+        return { source: 'Crafting / Mining', method: 'Direct block count', ratio: 1 };
     }
-
 
     /* ========================================
-       NBT BINARY PARSER
-    ======================================== */
-    class NBTReader {
-        constructor(buf, le=true) {
-            this.dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-            this.u8 = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
-            this.le = le;
-            this.pos = 0;
-        }
-        readByte() { const v = this.dv.getInt8(this.pos); this.pos+=1; return v; }
-        readUByte() { const v = this.u8[this.pos]; this.pos+=1; return v; }
-        readShort() { const v = this.dv.getInt16(this.pos, this.le); this.pos+=2; return v; }
-        readInt() { const v = this.dv.getInt32(this.pos, this.le); this.pos+=4; return v; }
-        readLong() {
-            if(this.le) { const lo = this.readInt(); const hi = this.readInt(); return BigInt(hi)*0x100000000n + BigInt(lo>>>0); }
-            else { const hi = this.readInt(); const lo = this.readInt(); return BigInt(hi)*0x100000000n + BigInt(lo>>>0); }
-        }
-        readFloat() { const v = this.dv.getFloat32(this.pos, this.le); this.pos+=4; return v; }
-        readDouble() { const v = this.dv.getFloat64(this.pos, this.le); this.pos+=8; return v; }
-        readString() {
-            const len = this.readShort();
-            const bytes = this.u8.slice(this.pos, this.pos+len);
-            this.pos += len;
-            return new TextDecoder().decode(bytes);
-        }
-        readTagPayload(type) {
-            switch(type) {
-                case 0: return undefined;
-                case 1: return this.readByte();
-                case 2: return this.readShort();
-                case 3: return this.readInt();
-                case 4: return this.readLong();
-                case 5: return this.readFloat();
-                case 6: return this.readDouble();
-                case 7: { const len=this.readInt(); const arr=[]; for(let i=0;i<len;i++) arr.push(this.readByte()); return arr; }
-                case 8: return this.readString();
-                case 9: { const itemType=this.readUByte(); const len=this.readInt(); const arr=[]; for(let i=0;i<len;i++) arr.push(this.readTagPayload(itemType)); return arr; }
-                case 10: { const obj={}; while(true){ const t=this.readUByte(); if(t===0) return obj; const n=this.readString(); obj[n]=this.readTagPayload(t); } }
-                case 11: { const len=this.readInt(); const arr=[]; for(let i=0;i<len;i++) arr.push(this.readInt()); return arr; }
-                case 12: { const len=this.readInt(); const arr=[]; for(let i=0;i<len;i++) arr.push(this.readLong()); return arr; }
-                default: throw new Error('Unknown NBT tag type: '+type);
-            }
-        }
-        readRoot() {
-            const type = this.readUByte();
-            if(type !== 10) throw new Error('Root must be TAG_Compound, got type '+type);
-            const name = this.readString();
-            return this.readTagPayload(10);
-        }
-    }
-
-
-    /* ========================================
-       GZIP DECOMPRESS (browser DecompressionStream)
-    ======================================== */
-    async function gunzip(data) {
-        if(typeof DecompressionStream !== 'undefined') {
-            const ds = new DecompressionStream('gzip');
-            const writer = ds.writable.getWriter();
-            writer.write(data);
-            writer.close();
-            const chunks = [];
-            const reader = ds.readable.getReader();
-            while(true) {
-                const {done, value} = await reader.read();
-                if(done) break;
-                chunks.push(value);
-            }
-            const totalLen = chunks.reduce((s,c)=>s+c.length, 0);
-            const result = new Uint8Array(totalLen);
-            let offset = 0;
-            for(const c of chunks) { result.set(c, offset); offset+=c.length; }
-            return result;
-        }
-        /* Fallback: try raw inflate */
-        return inflateRaw(data);
-    }
-
-    function inflateRaw(data) {
-        const out = [];
-        let pos = 0;
-        while(pos < data.length) {
-            const b = data[pos++];
-            const isLast = b & 1;
-            const type = (b >> 1) & 3;
-            if(type === 0) {
-                const len = data[pos] | (data[pos+1]<<8); pos+=2;
-                const nlen = data[pos] | (data[pos+1]<<8); pos+=2;
-                for(let i=0;i<len;i++) out.push(data[pos++]);
-            } else if(type === 2) {
-                const len = data[pos] | (data[pos+1]<<8); pos+=2;
-                const nlen = data[pos] | (data[pos+1]<<8); pos+=2;
-                const dict = data.slice(pos, pos+len); pos+=len;
-                const decoded = inflateLZ77(data, pos, len);
-                pos += len;
-                for(const b of decoded) out.push(b);
-            }
-            if(isLast) break;
-        }
-        return new Uint8Array(out);
-    }
-
-    function inflateLZ77(data, pos, len) {
-        /* simplified LZ77 for deflate blocks */
-        const out = [];
-        while(pos < data.length) {
-            const b = data[pos++];
-            if(b < 128) { out.push(b); }
-            else {
-                const next = data[pos++];
-                const dist = ((b & 0x0f) << 8) | next;
-                const len2 = ((b & 0xf0) >> 4) + 3;
-                for(let i=0;i<len2;i++) out.push(out[out.length-dist]);
-            }
-        }
-        return out;
-    }
-
-
-    /* ========================================
-       PARSE .mcstructure
-    ======================================== */
-    function parseMcstructure(data) {
-        const reader = new NBTReader(data, true);
-        const root = reader.readRoot();
-        const size = root.size || [0,0,0];
-        const structure = root.structure || {};
-        const palette = structure.palette?.default || {};
-        const blockPalette = palette.block_palette || [];
-        const blockIndices = structure.block_indices || [[],[]];
-        const primary = blockIndices[0] || [];
-
-        const blocks = {};
-        for(let i = 0; i < primary.length; i++) {
-            const idx = primary[i];
-            if(idx === -1) continue;
-            const block = blockPalette[idx];
-            if(!block) continue;
-            const name = block.name || 'unknown';
-            if(name === 'minecraft:air') continue;
-            blocks[name] = (blocks[name] || 0) + 1;
-        }
-        return { size, blocks, totalBlocks: Object.values(blocks).reduce((a,b)=>a+b, 0) };
-    }
-
-
-    /* ========================================
-       PARSE .litematic
-    ======================================== */
-        async function decompressIfGzip(raw) {
-        if (raw[0] === 0x1f && raw[1] === 0x8b && typeof DecompressionStream !== 'undefined') {
-            try {
-                const ds = new DecompressionStream('gzip');
-                const writer = ds.writable.getWriter();
-                writer.write(raw);
-                writer.close();
-                const resp = new Response(ds.readable);
-                const ab = await resp.arrayBuffer();
-                return new Uint8Array(ab);
-            } catch (e) {
-                return inflateGzipSync(raw);
-            }
-        } else if (raw[0] === 0x1f && raw[1] === 0x8b) {
-            return inflateGzipSync(raw);
-        }
-        return raw;
-    }
-
-    function parseLitematic(bytes) {
-        bytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-
-        const reader = new NBTReader(bytes, false);
-        const root = reader.readRoot();
-        const regions = root.Regions || {};
-        const regionNames = Object.keys(regions);
-
-        const allBlocks = {};
-        let totalSize = [0,0,0];
-
-        for(const rName of regionNames) {
-            const region = regions[rName];
-            const rawSize = region.Size || [0,0,0];
-            const rSize = Array.isArray(rawSize)
-                ? [Math.abs(rawSize[0]||0), Math.abs(rawSize[1]||0), Math.abs(rawSize[2]||0)]
-                : [Math.abs(rawSize.x||0), Math.abs(rawSize.y||0), Math.abs(rawSize.z||0)];
-            const palette = region.BlockStatePalette || region.BlockStatesPalette || [];
-            const states = region.BlockStates || [];
-
-            if(rSize[0] > totalSize[0]) totalSize[0] = rSize[0];
-            if(rSize[1] > totalSize[1]) totalSize[1] = rSize[1];
-            if(rSize[2] > totalSize[2]) totalSize[2] = rSize[2];
-
-            const totalBlocks = rSize[0] * rSize[1] * rSize[2];
-            const bitsNeeded = Math.max(4, Math.ceil(Math.log2(Math.max(2, palette.length))));
-            const blocksPerLong = Math.floor(64 / bitsNeeded);
-            const bitMask = (1n << BigInt(bitsNeeded)) - 1n;
-
-            let bi = 0;
-            for(let y = 0; y < rSize[1]; y++) {
-                for(let z = 0; z < rSize[2]; z++) {
-                    for(let x = 0; x < rSize[0]; x++) {
-                        if(bi >= totalBlocks) break;
-                        const longIdx = Math.floor(bi / blocksPerLong);
-                        const bitOffset = BigInt((bi % blocksPerLong) * bitsNeeded);
-                        const stateIdx = Number((BigInt(states[longIdx] || 0n) >> bitOffset) & bitMask);
-                        bi++;
-
-                        if(stateIdx >= palette.length) continue;
-                        const block = palette[stateIdx];
-                        if(!block) continue;
-                        const name = block.Name || 'unknown';
-                        if(name === 'minecraft:air' || name === 'minecraft:cave_air' || name === 'minecraft:void_air') continue;
-                        allBlocks[name] = (allBlocks[name] || 0) + 1;
-                    }
-                }
-            }
-        }
-        return { size: totalSize, blocks: allBlocks, totalBlocks: Object.values(allBlocks).reduce((a,b)=>a+b, 0) };
-    }
-
-    /* Synchronous gzip inflate for .litematic (raw deflate after gzip header) */
-    function inflateGzipSync(data) {
-        let pos = 10; /* skip gzip header (10 bytes minimum) */
-        /* skip extra fields if FEXTRA */
-        if(data[3] & 0x04) { const xlen = data[10]|(data[11]<<8); pos = 12+xlen; }
-        /* skip filename if FNAME */
-        if(data[3] & 0x08) { while(data[pos] !== 0) pos++; pos++; }
-        /* skip comment if FCOMMENT */
-        if(data[3] & 0x10) { while(data[pos] !== 0) pos++; pos++; }
-        /* skip FHCRC if present */
-        if(data[3] & 0x02) pos+=2;
-
-        /* now we're at the deflate data */
-        const out = [];
-        while(pos < data.length - 4) {
-            const b = data[pos++];
-            const isLast = b & 1;
-            const type = (b >> 1) & 3;
-
-            if(type === 0) {
-                const len = data[pos]|(data[pos+1]<<8); pos+=2;
-                const nlen = data[pos]|(data[pos+1]<<8); pos+=2;
-                for(let i=0;i<len;i++) out.push(data[pos++]);
-            } else if(type === 2) {
-                /* dynamic Huffman */
-                const hlits = (data[pos]|(data[pos+1]<<8)) & 0x1fff; pos+=2;
-                const hdist = ((data[pos]<<8)|data[pos+1]) & 0x1fff; pos+=2;
-                const hclen = (data[pos] & 15) + 4; pos+=2;
-
-                const clenOrder = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
-                const clenLens = new Uint8Array(19);
-                for(let i=0;i<hclen;i++) clenLens[clenOrder[i]] = data[pos++];
-
-                /* decode code lengths */
-                const totalCodes = hlits + hdist;
-                const codeLens = [];
-                let clPos = 0;
-                while(codeLens.length < totalCodes) {
-                    const sym = readHuffSym(data, pos, clenLens, clPos);
-                    /* simplified — just read raw for now */
-                    if(data[pos] < 16) { codeLens.push(data[pos]); pos++; }
-                    else if(data[pos] === 16) { const rep=data[pos+1]+3; const last=codeLens[codeLens.length-1]; for(let i=0;i<rep;i++) codeLens.push(last); pos+=2; }
-                    else if(data[pos] === 17) { const rep=data[pos+1]+3; for(let i=0;i<rep;i++) codeLens.push(0); pos+=2; }
-                    else if(data[pos] === 18) { const rep=data[pos+1]+11; for(let i=0;i<rep;i++) codeLens.push(0); pos+=2; }
-                    else { pos++; }
-                }
-
-                /* simplified: just copy remaining bytes until end of block */
-                const blockEnd = pos + 1000;
-                while(pos < Math.min(blockEnd, data.length-4) && out.length < 1000000) {
-                    out.push(data[pos++]);
-                }
-            } else {
-                /* stored block or error — skip */
-                break;
-            }
-            if(isLast) break;
-        }
-        return new Uint8Array(out);
-    }
-
-    function readHuffSym() { return 0; }
-
-
-    /* ========================================
-       FILE UPLOAD HANDLER
+       FILE UPLOAD HANDLER (uses AntigleStructureCore)
     ======================================== */
     const uploadZone = document.getElementById('uploadZone');
     const fileInput = document.getElementById('fileInput');
@@ -706,7 +421,6 @@
 
     async function handleFile(file) {
         const name = file.name;
-        const ext = name.split('.').pop().toLowerCase();
         document.getElementById('uploadError').style.display = 'none';
         document.getElementById('uploadSuccess').style.display = 'none';
         document.getElementById('uploadResults').style.display = 'none';
@@ -715,24 +429,19 @@
         document.getElementById('fileMeta').textContent = `${(file.size/1024).toFixed(1)} KB — Processing...`;
 
         try {
-            const buf = new Uint8Array(await file.arrayBuffer());
-            let result;
-
-            if(ext === 'mcstructure') {
-                result = parseMcstructure(buf);
-            } else if(ext === 'litematic' || ext === 'nbt') {
-                const decomp = await decompressIfGzip(buf);
-                result = parseLitematic(decomp);
-            } else {
-                throw new Error('Unsupported file type: .' + ext);
+            const model = await window.AntigleStructureCore.parseStructureFile(file, name);
+            const mats = window.AntigleStructureCore.computeMaterials(model);
+            if(!mats || mats.totalBlocks === 0) {
+                throw new Error('No solid blocks found in the file.');
             }
-
-            if(result.totalBlocks === 0) {
-                throw new Error('No blocks found in the file. The structure might be empty or the format is not supported.');
+            const blocks = {};
+            for(const item of mats.list) {
+                blocks['minecraft:' + item.name] = item.count;
             }
+            const result = { size: model.size, blocks, totalBlocks: mats.totalBlocks };
 
-            document.getElementById('fileMeta').textContent = `${(file.size/1024).toFixed(1)} KB — ${result.size[0]}×${result.size[1]}×${result.size[2]} — ${result.totalBlocks.toLocaleString()} blocks`;
-            document.getElementById('uploadSuccess').textContent = `Successfully parsed! Found ${Object.keys(result.blocks).length} different block types, ${result.totalBlocks.toLocaleString()} total blocks.`;
+            document.getElementById('fileMeta').textContent = `${(file.size/1024).toFixed(1)} KB — ${result.size[0]}×${result.size[1]}×${result.size[2]} — ${result.totalBlocks.toLocaleString()} blocks (${model.sourceFormat})`;
+            document.getElementById('uploadSuccess').textContent = `Successfully parsed .${model.sourceFormat}! Found ${mats.uniqueCount} unique block types, ${result.totalBlocks.toLocaleString()} total blocks.`;
             document.getElementById('uploadSuccess').style.display = 'block';
 
             displayUploadResults(result);
