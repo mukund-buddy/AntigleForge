@@ -174,7 +174,7 @@
         <div class="tool-header reveal">
                     <div class="tool-badges"><span class="badge">MINECRAFT TOOL · FREE</span></div>
 <h1 class="tool-title">Effect Command Builder</h1>
-          <p class="tool-subtitle">Build Minecraft Bedrock /effect commands visually. Give or clear effects on players and entities.</p>
+          <p class="tool-subtitle">Build Minecraft Bedrock 26.70 /effect commands visually — give, set infinite duration, or clear effects.</p>
         </div>
 
         <div class="tool-container">
@@ -217,8 +217,13 @@
               <!-- Duration & Amplifier (hidden for instant effects) -->
               <div class="form-row" id="durationRow">
                 <div class="form-group">
-                  <label class="form-label" for="durationInput">Duration (seconds)</label>
-                  <input type="number" id="durationInput" class="form-input" value="30" min="0" max="100000" placeholder="30">
+                  <label class="form-label" for="durationInput">Duration (seconds, or Infinite)</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="number" id="durationInput" class="form-input" value="30" min="0" max="1000000" placeholder="30" style="flex:1;">
+                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--gold);white-space:nowrap;cursor:pointer;">
+                      <input type="checkbox" id="infiniteDur" style="width:16px;height:16px;"> Infinite
+                    </label>
+                  </div>
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="amplifierInput">Amplifier (0-255)</label>
@@ -251,6 +256,27 @@
               </button>
             </div>
           </div>
+
+          <!-- English / Hinglish AI Prompt Helper -->
+          <div class="tool-card-main reveal stagger-2" style="margin-top:20px;">
+            <div class="tool-card-header">
+              <span>🤖</span> AI Prompt Helper — Multi-Effect &amp; Prank Builder (EN / Hinglish)
+            </div>
+            <p style="font-size:0.86rem;color:var(--panel-muted);margin:0 0 10px;line-height:1.55;">
+              Want a custom scenario like giving one player in your world a <strong>realistic Hallucination effect</strong> (darkness flicker, eerie whispers, fake footstep/mob sounds, slight camera shake &amp; nausea)? Pick a preset or write your goal in simple words, then paste the prompt below into ChatGPT / Gemini / Claude:
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="target-preset" data-ai-preset="hallucination">👻 Hallucination Effect</button>
+              <button type="button" class="target-preset" data-ai-preset="boss">👑 Boss Phase Buffs</button>
+              <button type="button" class="target-preset" data-ai-preset="speedrun">⚡ Speedrun Kit</button>
+              <button type="button" class="target-preset active" id="aiLangEn">English</button>
+              <button type="button" class="target-preset" id="aiLangHi">Hinglish</button>
+            </div>
+            <input type="text" id="aiPlayerInput" class="form-input" placeholder="Target player / tag (e.g. PlayerName or @a[tag=victim])" value="@p" style="margin-bottom:8px;">
+            <input type="text" id="aiGoalInput" class="form-input" placeholder="Describe effect/scene (e.g. Give target player a creepy hallucination effect with sounds, darkness, and clean undo)" value="Give one target player a realistic Hallucination effect (brief darkness + nausea flicker, creepy random Warden/cave sounds, subtle camera shake, fake shadow particles, and actionbar whispers every few seconds) plus an instant Undo/Clear command" style="margin-bottom:10px;">
+            <pre id="aiPromptBox" style="background:var(--panel-code-bg);border:1px solid rgba(232,179,45,0.4);border-radius:8px;padding:12px;font-size:0.78rem;white-space:pre-wrap;color:var(--panel-code-text);margin:0 0 10px;"></pre>
+            <button type="button" class="btn btn-primary" id="copyAiPromptBtn">Copy Ready AI Prompt</button>
+          </div>
         </div>
       </div>
     </section>
@@ -262,48 +288,51 @@
   <script src="../assets/js/components.js?v=5"></script>
   <script>
     AntigleComponents.init([
-    { q: 'What is the /effect command syntax?', a: 'Bedrock syntax: /effect <target> <effect> [duration] [amplifier] [hideParticles]. Duration is in seconds (default 30), amplifier starts at 0 (default), and hideParticles is true/false (default false).' },
-    { q: 'What amplifier values are there?', a: 'Amplifier 0 = level I, amplifier 1 = level II, amplifier 2 = level III, etc. The maximum is 255 (level 256). Higher amplifiers have stronger effects but some have diminishing returns.' },
-    { q: 'How do I clear effects?', a: 'Use /effect <target> clear to remove all effects from a target. Use /effect <target> <effect> clear to remove a specific effect only.' },
-    { q: 'Are all effects the same on Bedrock?', a: 'Most effects work identically on Bedrock and Java, but some have minor differences in duration or amplifier behavior. This tool generates Bedrock-specific syntax.' }
+    { q: 'What is the Bedrock 26.70 /effect syntax?', a: 'Bedrock syntax: /effect <target> <effect> [seconds|infinite] [amplifier] [hideParticles]. Duration supports seconds up to 1,000,000 or "infinite".' },
+    { q: 'Which effects were added in Trial Chambers / 1.21+?', a: 'Trial Chambers added Weaving, Oozing, Wind Charged, Infested, Trial Omen, and Raid Omen — all included in this builder.' },
+    { q: 'Why is Glowing not in Bedrock?', a: 'Glowing is a Java Edition exclusive effect and is omitted here so your Bedrock commands never throw syntax errors.' },
+    { q: 'How do I clear effects?', a: 'Use /effect <target> clear for all effects, or /effect <target> <effect> 0 to remove a single effect cleanly in Bedrock.' }
   ]);
   </script>
   <script>
   (function() {
     var EFFECTS = [
-      { id: 'absorption', name: 'Absorption', icon: '💛', type: 'positive', desc: 'Absorbs hearts of damage', instant: false, maxDuration: 120 },
-      { id: 'bad_omen', name: 'Bad Omen', icon: '⚠️', type: 'negative', desc: 'Triggers a raid when entering a village', instant: false, maxDuration: 600 },
-      { id: 'blindness', name: 'Blindness', icon: '🙈', type: 'negative', desc: 'Blinds the target, limits vision', instant: false, maxDuration: 120 },
-      { id: 'conduit_power', name: 'Conduit Power', icon: '🌊', type: 'positive', desc: 'Underwater breathing, haste, and resistance', instant: false, maxDuration: 360 },
-      { id: 'darkness', name: 'Darkness', icon: '🌑', type: 'negative', desc: 'Darkens vision (Warden effect)', instant: false, maxDuration: 60 },
-      { id: 'dolphin_grace', name: 'Dolphin\'s Grace', icon: '🐬', type: 'positive', desc: 'Swim faster near dolphins', instant: false, maxDuration: 60 },
-      { id: 'fire_resistance', name: 'Fire Resistance', icon: '🔥', type: 'positive', desc: 'Immune to fire and lava damage', instant: false, maxDuration: 600 },
-      { id: 'glowing', name: 'Glowing', icon: '✨', type: 'neutral', desc: 'Highlights the target through walls', instant: false, maxDuration: 60 },
-      { id: 'haste', name: 'Haste', icon: '⛏️', type: 'positive', desc: 'Increases mining and attack speed', instant: false, maxDuration: 600 },
-      { id: 'health_boost', name: 'Health Boost', icon: '❤️', type: 'positive', desc: 'Adds extra hearts', instant: false, maxDuration: 600 },
-      { id: 'hero_of_the_village', name: 'Hero of the Village', icon: '🏆', type: 'positive', desc: 'Better trades from villagers', instant: false, maxDuration: 120 },
-      { id: 'hunger', name: 'Hunger', icon: '🍖', type: 'negative', desc: 'Drains saturation and adds exhaustion', instant: false, maxDuration: 600 },
-      { id: 'instant_damage', name: 'Instant Damage', icon: '💥', type: 'negative', desc: 'Deals instant damage', instant: true },
-      { id: 'instant_health', name: 'Instant Health', icon: '💚', type: 'positive', desc: 'Restores instant health', instant: true },
-      { id: 'invisibility', name: 'Invisibility', icon: '👻', type: 'positive', desc: 'Makes the target invisible', instant: false, maxDuration: 600 },
-      { id: 'jump_boost', name: 'Jump Boost', icon: '🦘', type: 'positive', desc: 'Jump higher, reduce fall damage', instant: false, maxDuration: 600 },
-      { id: 'levitation', name: 'Levitation', icon: '🎈', type: 'negative', desc: 'Floats the target upward', instant: false, maxDuration: 60 },
-      { id: 'luck', name: 'Luck', icon: '🍀', type: 'positive', desc: 'Increases loot luck', instant: false, maxDuration: 600 },
-      { id: 'mining_fatigue', name: 'Mining Fatigue', icon: '🪓', type: 'negative', desc: 'Slows mining speed', instant: false, maxDuration: 600 },
-      { id: 'nausea', name: 'Nausea', icon: '🤢', type: 'negative', desc: 'Distorts vision', instant: false, maxDuration: 60 },
-      { id: 'night_vision', name: 'Night Vision', icon: '👁️', type: 'positive', desc: 'See in complete darkness', instant: false, maxDuration: 600 },
-      { id: 'poison', name: 'Poison', icon: '☠️', type: 'negative', desc: 'Deals damage over time', instant: false, maxDuration: 600 },
-      { id: 'regeneration', name: 'Regeneration', icon: '💗', type: 'positive', desc: 'Regenerates health over time', instant: false, maxDuration: 600 },
-      { id: 'resistance', name: 'Resistance', icon: '🛡️', type: 'positive', desc: 'Reduces all damage taken', instant: false, maxDuration: 600 },
-      { id: 'saturation', name: 'Saturation', icon: '饱和', type: 'positive', desc: 'Restores hunger and saturation', instant: true },
-      { id: 'slow_falling', name: 'Slow Falling', icon: '🪶', type: 'positive_desc', desc: 'Fall slowly, no fall damage', instant: false, maxDuration: 600 },
-      { id: 'slowness', name: 'Slowness', icon: '🐌', type: 'negative', desc: 'Reduces movement speed', instant: false, maxDuration: 600 },
-      { id: 'speed', name: 'Speed', icon: '💨', type: 'positive', desc: 'Increases movement speed', instant: false, maxDuration: 600 },
-      { id: 'strength', name: 'Strength', icon: '💪', type: 'positive', desc: 'Increases melee damage', instant: false, maxDuration: 600 },
-      { id: 'unlucky', name: 'Unlucky', icon: '🥀', type: 'negative', desc: 'Decreases loot luck', instant: false, maxDuration: 600 },
-      { id: 'water_breathing', name: 'Water Breathing', icon: '🫧', type: 'positive', desc: 'Breathe underwater', instant: false, maxDuration: 600 },
-      { id: 'weakness', name: 'Weakness', icon: '😩', type: 'negative', desc: 'Reduces melee damage', instant: false, maxDuration: 600 },
-      { id: 'wither', name: 'Wither', icon: '💀', type: 'negative', desc: 'Deals wither damage over time', instant: false, maxDuration: 600 },
+      { id: 'absorption', name: 'Absorption', icon: '💛', type: 'positive', desc: 'Adds absorption yellow hearts', instant: false, maxDuration: 1000000 },
+      { id: 'bad_omen', name: 'Bad Omen', icon: '⚠️', type: 'negative', desc: 'Turns into Trial Omen near Trial Spawners or Raid Omen in villages', instant: false, maxDuration: 1000000 },
+      { id: 'trial_omen', name: 'Trial Omen', icon: '🗝️', type: 'neutral', desc: 'Activates ominous Trial Spawners in Trial Chambers (1.21+)', instant: false, maxDuration: 1000000 },
+      { id: 'raid_omen', name: 'Raid Omen', icon: '🪓', type: 'negative', desc: 'Triggers a village raid when duration expires (1.21+)', instant: false, maxDuration: 1000000 },
+      { id: 'wind_charged', name: 'Wind Charged', icon: '🌪️', type: 'negative', desc: 'Emits a wind burst on death (Breeze effect)', instant: false, maxDuration: 1000000 },
+      { id: 'weaving', name: 'Weaving', icon: '🕸️', type: 'negative', desc: 'Spreads cobwebs on death and increases cobweb movement speed', instant: false, maxDuration: 1000000 },
+      { id: 'oozing', name: 'Oozing', icon: '🟩', type: 'negative', desc: 'Spawns 2 medium Slimes on death', instant: false, maxDuration: 1000000 },
+      { id: 'infested', name: 'Infested', icon: '🪨', type: 'negative', desc: 'Chance to spawn Silverfish when hurt', instant: false, maxDuration: 1000000 },
+      { id: 'blindness', name: 'Blindness', icon: '🙈', type: 'negative', desc: 'Shrinks view distance with thick dark fog', instant: false, maxDuration: 1000000 },
+      { id: 'conduit_power', name: 'Conduit Power', icon: '🌊', type: 'positive', desc: 'Underwater vision, breathing, and faster mining', instant: false, maxDuration: 1000000 },
+      { id: 'darkness', name: 'Darkness', icon: '🌑', type: 'negative', desc: 'Pulses light level down (Warden effect)', instant: false, maxDuration: 1000000 },
+      { id: 'fire_resistance', name: 'Fire Resistance', icon: '🔥', type: 'positive', desc: 'Immune to fire and lava damage', instant: false, maxDuration: 1000000 },
+      { id: 'haste', name: 'Haste', icon: '⛏️', type: 'positive', desc: 'Increases mining and attack swing speed', instant: false, maxDuration: 1000000 },
+      { id: 'health_boost', name: 'Health Boost', icon: '❤️', type: 'positive', desc: 'Adds extra permanent red heart containers', instant: false, maxDuration: 1000000 },
+      { id: 'village_hero', name: 'Hero of the Village', icon: '🏆', type: 'positive', desc: 'Villager trade discounts (Bedrock ID: village_hero)', instant: false, maxDuration: 1000000 },
+      { id: 'hunger', name: 'Hunger', icon: '🍖', type: 'negative', desc: 'Drains food saturation and hunger bar faster', instant: false, maxDuration: 1000000 },
+      { id: 'instant_damage', name: 'Instant Damage', icon: '💥', type: 'negative', desc: 'Immediately deals magic damage (heals undead)', instant: true },
+      { id: 'instant_health', name: 'Instant Health', icon: '💚', type: 'positive', desc: 'Immediately restores health (harms undead)', instant: true },
+      { id: 'invisibility', name: 'Invisibility', icon: '👻', type: 'positive', desc: 'Hides entity model and reduces mob detection range', instant: false, maxDuration: 1000000 },
+      { id: 'jump_boost', name: 'Jump Boost', icon: '🦘', type: 'positive', desc: 'Increases jump height and lowers fall damage', instant: false, maxDuration: 1000000 },
+      { id: 'levitation', name: 'Levitation', icon: '🎈', type: 'negative', desc: 'Floats target upward (Shulker effect)', instant: false, maxDuration: 1000000 },
+      { id: 'mining_fatigue', name: 'Mining Fatigue', icon: '🪓', type: 'negative', desc: 'Dramatically slows block breaking speed', instant: false, maxDuration: 1000000 },
+      { id: 'nausea', name: 'Nausea', icon: '🌀', type: 'negative', desc: 'Wobbles and warps camera view', instant: false, maxDuration: 1000000 },
+      { id: 'night_vision', name: 'Night Vision', icon: '👁️', type: 'positive', desc: 'See clearly underwater and in caves', instant: false, maxDuration: 1000000 },
+      { id: 'poison', name: 'Poison', icon: '☠️', type: 'negative', desc: 'Deals non-lethal damage down to 0.5 heart', instant: false, maxDuration: 1000000 },
+      { id: 'fatal_poison', name: 'Fatal Poison', icon: '🧪', type: 'negative', desc: 'Bedrock poison variant that CAN kill targets', instant: false, maxDuration: 1000000 },
+      { id: 'regeneration', name: 'Regeneration', icon: '💗', type: 'positive', desc: 'Regenerates health over time', instant: false, maxDuration: 1000000 },
+      { id: 'resistance', name: 'Resistance', icon: '🛡️', type: 'positive', desc: 'Reduces incoming damage by 20% per level', instant: false, maxDuration: 1000000 },
+      { id: 'saturation', name: 'Saturation', icon: '🥩', type: 'positive', desc: 'Restores hunger points and saturation', instant: true },
+      { id: 'slow_falling', name: 'Slow Falling', icon: '🪶', type: 'positive', desc: 'Glides safely downward with zero fall damage', instant: false, maxDuration: 1000000 },
+      { id: 'slowness', name: 'Slowness', icon: '🐌', type: 'negative', desc: 'Reduces movement speed', instant: false, maxDuration: 1000000 },
+      { id: 'speed', name: 'Speed', icon: '💨', type: 'positive', desc: 'Increases sprint and walk speed', instant: false, maxDuration: 1000000 },
+      { id: 'strength', name: 'Strength', icon: '💪', type: 'positive', desc: 'Increases melee attack damage', instant: false, maxDuration: 1000000 },
+      { id: 'water_breathing', name: 'Water Breathing', icon: '🫧', type: 'positive', desc: 'Prevents drowning underwater', instant: false, maxDuration: 1000000 },
+      { id: 'weakness', name: 'Weakness', icon: '🥀', type: 'negative', desc: 'Reduces melee attack damage', instant: false, maxDuration: 1000000 },
+      { id: 'wither', name: 'Wither', icon: '💀', type: 'negative', desc: 'Deals lethal damage over time', instant: false, maxDuration: 1000000 }
     ];
 
     var targetInput = document.getElementById('targetInput');
@@ -311,6 +340,7 @@
     var effectSearch = document.getElementById('effectSearch');
     var effectDropdown = document.getElementById('effectDropdown');
     var durationInput = document.getElementById('durationInput');
+    var infiniteDur = document.getElementById('infiniteDur');
     var amplifierInput = document.getElementById('amplifierInput');
     var hideParticles = document.getElementById('hideParticles');
     var durationRow = document.getElementById('durationRow');
@@ -321,11 +351,22 @@
     var commandText = document.getElementById('commandText');
     var copyCmdBtn = document.getElementById('copyCmdBtn');
     var modeToggle = document.getElementById('modeToggle');
+    var aiLangEn = document.getElementById('aiLangEn');
+    var aiLangHi = document.getElementById('aiLangHi');
+    var aiPlayerInput = document.getElementById('aiPlayerInput');
+    var aiGoalInput = document.getElementById('aiGoalInput');
+    var aiPromptBox = document.getElementById('aiPromptBox');
+    var copyAiPromptBtn = document.getElementById('copyAiPromptBtn');
+    var AI_PRESETS = {
+      hallucination: 'Give one target player a realistic Hallucination effect (brief darkness + nausea flicker, creepy random Warden/cave sounds, subtle camera shake, fake shadow particles, and actionbar whispers every few seconds) plus an instant Undo/Clear command',
+      boss: 'When the boss phase starts, give nearby players Weakness + Darkness for 8s, buff the tagged boss mob with Strength II + Resistance I, play a wither roar, and show a Boss Phase 2 title',
+      speedrun: 'Give tagged runners infinite Speed II, Jump Boost I, and Night Vision with hidden particles, plus a pad that clears all effects at the finish line'
+    };
 
-    var selectedEffect = null;
+    var selectedEffect = EFFECTS[31]; // default Speed
     var mode = 'give';
+    var aiLang = 'en';
 
-    // Target presets
     targetPresets.addEventListener('click', function(e) {
       var btn = e.target.closest('.target-preset');
       if (!btn) return;
@@ -335,7 +376,6 @@
       renderCommand();
     });
 
-    // Mode toggle
     modeToggle.addEventListener('click', function(e) {
       var btn = e.target.closest('.clear-btn');
       if (!btn) return;
@@ -343,11 +383,10 @@
       btn.classList.add('active');
       mode = btn.dataset.mode;
       effectFields.style.display = mode === 'clear-all' ? 'none' : '';
-      durationRow.style.display = mode === 'give' ? '' : 'none';
+      durationRow.style.display = mode === 'give' && (!selectedEffect || !selectedEffect.instant) ? '' : 'none';
       renderCommand();
     });
 
-    // Effect search/dropdown
     function renderDropdown(filter) {
       var f = (filter || '').toLowerCase();
       var filtered = EFFECTS.filter(function(e) {
@@ -363,7 +402,7 @@
           selectedEffect = eff;
           effectSearch.value = eff.name;
           effectDropdown.classList.remove('open');
-          durationRow.style.display = eff.instant ? 'none' : '';
+          durationRow.style.display = (mode === 'give' && !eff.instant) ? '' : 'none';
           renderPreview();
           renderCommand();
         });
@@ -371,6 +410,7 @@
       });
     }
 
+    effectSearch.value = selectedEffect.name;
     effectSearch.addEventListener('focus', function() {
       renderDropdown(effectSearch.value);
       effectDropdown.classList.add('open');
@@ -383,9 +423,15 @@
       if (!e.target.closest('.effect-select-wrap')) effectDropdown.classList.remove('open');
     });
 
-    // Duration / amplifier / particles
-    [durationInput, amplifierInput, hideParticles].forEach(function(el) {
-      el.addEventListener('input', renderCommand);
+    [targetInput, durationInput, infiniteDur, amplifierInput, hideParticles].forEach(function(el) {
+      el.addEventListener('input', function() {
+        durationInput.disabled = infiniteDur.checked;
+        renderCommand();
+      });
+      el.addEventListener('change', function() {
+        durationInput.disabled = infiniteDur.checked;
+        renderCommand();
+      });
     });
 
     function renderPreview() {
@@ -395,16 +441,16 @@
         previewInfo.innerHTML = '';
         return;
       }
-      var color = selectedEffect.type === 'positive' ? '#22c55e' : selectedEffect.type === 'negative' ? '#ef4444' : '#aaa';
-      previewName.innerHTML = '<span>' + selectedEffect.icon + '</span> ' + selectedEffect.name;
+      var color = selectedEffect.type === 'positive' ? '#22c55e' : selectedEffect.type === 'negative' ? '#ef4444' : '#e8b32d';
+      previewName.innerHTML = '<span>' + selectedEffect.icon + '</span> ' + selectedEffect.name + ' <code style="font-size:0.75rem;color:var(--text-muted);">(' + selectedEffect.id + ')</code>';
       previewName.style.color = color;
       previewDesc.textContent = selectedEffect.desc;
       var info = '';
       if (!selectedEffect.instant) {
-        info += '<span class="eff-info-item"><strong>Max Duration:</strong> ' + selectedEffect.maxDuration + 's</span>';
-        info += '<span class="eff-info-item"><strong>Max Amplifier:</strong> 255 (level 256)</span>';
+        info += '<span class="eff-info-item"><strong>Duration:</strong> 1–1,000,000s or infinite</span>';
+        info += '<span class="eff-info-item"><strong>Max Amplifier:</strong> 255 (Level 256)</span>';
       } else {
-        info += '<span class="eff-info-item"><strong>Type:</strong> Instant (duration/amplifier not applicable)</span>';
+        info += '<span class="eff-info-item"><strong>Type:</strong> Instant (Bedrock applies 1 tick pulse; amplifier 0–255 supported)</span>';
       }
       previewInfo.innerHTML = info;
     }
@@ -415,26 +461,74 @@
       if (mode === 'clear-all') {
         cmd = '/effect ' + target + ' clear';
       } else if (mode === 'clear-one') {
-        if (!selectedEffect) { cmd = '/effect ' + target + ' <effect> clear'; }
-        else { cmd = '/effect ' + target + ' ' + selectedEffect.id + ' clear'; }
+        cmd = '/effect ' + target + ' ' + (selectedEffect ? selectedEffect.id : '<effect>') + ' 0';
       } else {
-        if (!selectedEffect) { cmd = '/effect ' + target + ' <effect> [duration] [amplifier] [hideParticles]'; return; }
-        if (selectedEffect.instant) {
-          cmd = '/effect ' + target + ' ' + selectedEffect.id;
+        if (!selectedEffect) {
+          cmd = '/effect ' + target + ' <effect> [duration|infinite] [amplifier] [hideParticles]';
+        } else if (selectedEffect.instant) {
+          var instAmp = parseInt(amplifierInput.value, 10) || 0;
+          var instHide = hideParticles.checked ? ' true' : '';
+          cmd = '/effect ' + target + ' ' + selectedEffect.id + ' 1 ' + instAmp + instHide;
         } else {
-          var dur = parseInt(durationInput.value) || 30;
-          var amp = parseInt(amplifierInput.value) || 0;
+          var dur = infiniteDur.checked ? 'infinite' : (parseInt(durationInput.value, 10) || 30);
+          var amp = parseInt(amplifierInput.value, 10) || 0;
           var hide = hideParticles.checked ? 'true' : 'false';
           cmd = '/effect ' + target + ' ' + selectedEffect.id + ' ' + dur + ' ' + amp + ' ' + hide;
         }
       }
       commandText.textContent = cmd;
+      renderAiPrompt();
     }
+
+    function renderAiPrompt() {
+      var who = (aiPlayerInput && aiPlayerInput.value.trim()) || '@p';
+      var goal = (aiGoalInput && aiGoalInput.value.trim()) || AI_PRESETS.hallucination;
+      if (aiLang === 'hi') {
+        aiPromptBox.textContent =
+          'Tum mere Minecraft Bedrock 26.70 Command Block Expert ho. Mujhe 100% accurate Bedrock commands chahiye (Java syntax ya glowing jaisa Java-only effect bilkul use mat karna).\n\n' +
+          'Target Player/Selector: ' + who + '\n' +
+          'User Goal / Scenario: ' + goal + '\n\n' +
+          'Strict Bedrock Format Rules:\n' +
+          '1. Effects: /effect ' + who + ' <effect_id> <seconds|infinite> <amplifier 0-255> <hideParticles true|false>\n' +
+          '   (Supported Bedrock effects mein darkness, nausea, blindness, weaving, oozing, wind_charged, infested, night_vision, speed, etc. aate hain; clear ke liye /effect ' + who + ' clear).\n' +
+          '2. Immersion ke liye zaroori ho to Bedrock /playsound, /camerashake add, /particle, /titleraw actionbar, aur /execute as ' + who + ' at @s run ... bhi include karo.\n' +
+          '3. Har Command Block ka exact setting batao: Block Type (Impulse/Repeat/Chain), Condition (Unconditional/Conditional), Redstone (Always Active / Needs Redstone), aur Delay in Ticks (20 ticks = 1 second).\n' +
+          '4. Last mein ek 1-click Undo / Stop command chain bhi do jisse player normal ho sake.\n' +
+          'Simple Hinglish steps + copy-ready commands likho.';
+      } else {
+        aiPromptBox.textContent =
+          'Act as a Minecraft Bedrock 26.70 Command Block Engineer. Build a 100% working command setup (STRICTLY Bedrock Edition syntax — do NOT use Java NBT {} or Java-only effects like glowing).\n\n' +
+          'Target Player/Selector: ' + who + '\n' +
+          'Goal / Scenario: ' + goal + '\n\n' +
+          'Required Output Rules:\n' +
+          '1. Use valid Bedrock syntax: /effect ' + who + ' <effect_id> <seconds|infinite> <amplifier 0-255> <hideParticles true|false> and /execute as ' + who + ' at @s run ...\n' +
+          '2. Where appropriate for realism/immersion, combine subtle /playsound, /camerashake add, /particle, and /title actionbar whispers.\n' +
+          '3. For every command block, specify: Block Type (Impulse / Repeat / Chain), Condition (Unconditional / Conditional), Redstone (Always Active / Needs Redstone), and exact Tick Delay (20 ticks = 1 sec).\n' +
+          '4. End with a clean Stop / Undo command (e.g. /effect clear, /stopsound, /tag remove) so the player can be restored safely anytime.';
+      }
+    }
+
+    document.querySelectorAll('[data-ai-preset]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var key = btn.getAttribute('data-ai-preset');
+        if (AI_PRESETS[key] && aiGoalInput) {
+          aiGoalInput.value = AI_PRESETS[key];
+          renderAiPrompt();
+        }
+      });
+    });
+
+    aiLangEn.addEventListener('click', function() { aiLang = 'en'; aiLangEn.classList.add('active'); aiLangHi.classList.remove('active'); renderAiPrompt(); });
+    aiLangHi.addEventListener('click', function() { aiLang = 'hi'; aiLangHi.classList.add('active'); aiLangEn.classList.remove('active'); renderAiPrompt(); });
+    if (aiPlayerInput) aiPlayerInput.addEventListener('input', renderAiPrompt);
+    aiGoalInput.addEventListener('input', renderAiPrompt);
 
     copyCmdBtn.addEventListener('click', function() {
       var text = commandText.textContent;
-      if (!text) return;
-      fallbackCopy(text);
+      if (text) fallbackCopy(text);
+    });
+    copyAiPromptBtn.addEventListener('click', function() {
+      if (aiPromptBox.textContent) fallbackCopy(aiPromptBox.textContent);
     });
 
     function fallbackCopy(text) {
@@ -461,6 +555,7 @@
       }
     }
 
+    renderPreview();
     renderCommand();
   })();
   </script>

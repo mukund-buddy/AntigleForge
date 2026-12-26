@@ -137,6 +137,26 @@
               </button>
             </div>
           </div>
+
+          <!-- English / Hinglish AI Prompt Helper -->
+          <div class="tool-card-main reveal" style="margin-top:20px;">
+            <div class="tool-card-header">
+              <span>🤖</span> AI Command Prompt Helper (EN / Hinglish)
+            </div>
+            <p style="font-size:0.86rem;color:var(--panel-muted);margin:0 0 10px;line-height:1.55;">
+              Want a multi-step command machine (like giving a specific player a <strong>Hallucination effect</strong>, NPC scoreboard shop, or timed boss event)? Pick a quick scenario or type what you want, choose English or Hinglish, and paste the generated prompt into ChatGPT / Gemini / Claude:
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="btn btn-secondary" data-cg-preset="hallucination" style="padding:6px 12px;font-size:0.78rem;">👻 Hallucination Prank</button>
+              <button type="button" class="btn btn-secondary" data-cg-preset="shop" style="padding:6px 12px;font-size:0.78rem;">🪙 Coin Shop</button>
+              <button type="button" class="btn btn-primary" id="cgAiEn" style="padding:6px 12px;font-size:0.78rem;">English</button>
+              <button type="button" class="btn btn-secondary" id="cgAiHi" style="padding:6px 12px;font-size:0.78rem;">Hinglish</button>
+            </div>
+            <input type="text" id="cgAiTarget" class="form-input" placeholder="Target player/tag (e.g. PlayerName or @a[tag=victim])" value="@p" style="margin-bottom:8px;">
+            <input type="text" id="cgAiGoal" class="form-input" placeholder="Describe your command block goal..." value="Make a realistic Hallucination system for one tagged player: random creepy Warden/cave sounds nearby, 2-second darkness + nausea flickers, subtle camera shake, fake shadow particles behind the player, and whispered actionbar messages — plus an instant Undo command" style="margin-bottom:10px;">
+            <pre id="cgAiPrompt" style="background:var(--panel-code-bg);border:1px solid rgba(232,179,45,0.4);border-radius:8px;padding:12px;font-size:0.78rem;white-space:pre-wrap;color:var(--panel-code-text);margin:0 0 10px;"></pre>
+            <button type="button" class="btn btn-primary" id="cgAiCopy">Copy Ready AI Prompt</button>
+          </div>
         </div>
       </div>
     </section>
@@ -155,5 +175,70 @@
   ]);
   </script>
   <script src="../assets/js/tools/command-generator.js"></script>
+  <script>
+  (function(){
+    var edSel = document.getElementById('cmd-edition');
+    var lang = 'en';
+    var targetEl = document.getElementById('cgAiTarget');
+    var goalEl = document.getElementById('cgAiGoal');
+    var box = document.getElementById('cgAiPrompt');
+    var btnEn = document.getElementById('cgAiEn');
+    var btnHi = document.getElementById('cgAiHi');
+    var btnCopy = document.getElementById('cgAiCopy');
+    var PRESETS = {
+      hallucination: 'Make a realistic Hallucination system for one tagged player: random creepy Warden/cave sounds nearby, 2-second darkness + nausea flickers, subtle camera shake, fake shadow particles behind the player, and whispered actionbar messages — plus an instant Undo command',
+      shop: 'Create a scoreboard "coins" system where players earn 10 coins per mob kill and can press a button to trade 25 coins for a Diamond Sword with title feedback'
+    };
+    function updatePrompt() {
+      var isJava = edSel && edSel.value === 'java';
+      var ed = isJava ? 'Java Edition 1.21+' : 'Bedrock Edition 26.70';
+      var who = (targetEl && targetEl.value.trim()) || '@p';
+      var g = (goalEl && goalEl.value.trim()) || PRESETS.hallucination;
+      if (lang === 'hi') {
+        box.textContent =
+          'Tum mere Minecraft ' + ed + ' Command Block Expert ho. 100% accurate commands aur setup steps do.\n' +
+          (isJava
+            ? 'Strict Rule: Clean Java 1.21+ syntax aur NBT component format use karo.\n'
+            : 'Strict Rule: Sirf Bedrock 26.70 syntax use karo (NO Java NBT {} in /give, /effect ' + who + ' clear, /execute as ' + who + ' at @s run ..., /camerashake, /playsound, /particle).\n') +
+          'Target Player/Selector: ' + who + '\n' +
+          'Goal / Scenario: ' + g + '\n\n' +
+          'Output Requirements:\n' +
+          '1. Har command block ka Block Type (Impulse / Repeat / Chain), Condition, Redstone (Always Active / Needs Redstone), aur exact Tick Delay (20 ticks = 1 sec) likho.\n' +
+          '2. Agar timing ya loop ki zarurat ho to scoreboard timer ya Redstone/Tick Delay cleanly explain karo.\n' +
+          '3. Last mein Undo / Reset commands bhi do jisse world ya player par se effect turant hat sake.\n' +
+          'Asan Hinglish + copyable commands mein jawab do.';
+      } else {
+        box.textContent =
+          'Act as a Minecraft ' + ed + ' Command Block Engineer. Provide 100% tested, copyable commands and step-by-step wiring.\n' +
+          (isJava
+            ? 'Rule: Use valid Java Edition 1.21+ command and item-component syntax.\n'
+            : 'Rule: Strictly use Bedrock 26.70 syntax (NO Java NBT {} in /give, use /effect ' + who + ' clear, /execute as ' + who + ' at @s run ..., /camerashake, /playsound, /particle).\n') +
+          'Target Player/Selector: ' + who + '\n' +
+          'Goal / Scenario: ' + g + '\n\n' +
+          'Required Format:\n' +
+          '1. Specify every Command Block type (Impulse / Repeat / Chain), Condition, Redstone (Always Active / Needs Redstone), and Tick Delay (20 ticks = 1 sec).\n' +
+          '2. Include clean Undo / Stop commands so the player/world can be restored anytime.';
+      }
+    }
+    document.querySelectorAll('[data-cg-preset]').forEach(function(b) {
+      b.onclick = function() {
+        var k = b.getAttribute('data-cg-preset');
+        if (PRESETS[k] && goalEl) { goalEl.value = PRESETS[k]; updatePrompt(); }
+      };
+    });
+    if (btnEn && btnHi) {
+      btnEn.onclick = function(){ lang = 'en'; btnEn.className = 'btn btn-primary'; btnHi.className = 'btn btn-secondary'; updatePrompt(); };
+      btnHi.onclick = function(){ lang = 'hi'; btnHi.className = 'btn btn-primary'; btnEn.className = 'btn btn-secondary'; updatePrompt(); };
+    }
+    if (targetEl) targetEl.addEventListener('input', updatePrompt);
+    if (goalEl) goalEl.addEventListener('input', updatePrompt);
+    if (edSel) edSel.addEventListener('change', updatePrompt);
+    if (btnCopy) btnCopy.onclick = function(){
+      if (window.AntigleForge && AntigleForge.copyToClipboard) AntigleForge.copyToClipboard(box.textContent);
+      else if (navigator.clipboard) navigator.clipboard.writeText(box.textContent);
+    };
+    updatePrompt();
+  })();
+  </script>
 </body>
 </html>

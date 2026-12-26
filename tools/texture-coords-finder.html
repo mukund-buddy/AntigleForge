@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find Minecraft Java coordinates from a screenshot of dirt, grass, sand, stone or flower offsets. 4-corner perspective auto-detection, multi-core Web Workers, and CoordsFinder .conf export — 100% client-side.">
+  <meta name="author" content="Mukund">
+  <meta name="theme-color" content="#0d0807">
+  <title>Screenshot &amp; Texture Coords Finder - AntigleForge</title>
+  <link rel="canonical" href="https://antigleforge.pages.dev/tools/texture-coords-finder">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://antigleforge.pages.dev/tools/texture-coords-finder">
+  <meta property="og:title" content="Screenshot &amp; Texture Coords Finder - AntigleForge">
+  <meta property="og:description" content="Upload a Minecraft screenshot, mark 4 corners of a dirt/grass patch, auto-detect block texture rotations, and crack coordinates directly in your browser.">
+  <meta property="og:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Oswald:wght@300;600&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Oswald:wght@300;600&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="../assets/css/theme.css?v=5">
+  <link rel="stylesheet" href="../assets/css/tool-panel.css?v=5">
+  <style>
+    .tcf-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tcf-tab {
+      font-family: var(--font-ui); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 8px 16px; border-radius: 6px; border: 1px solid var(--panel-line-strong);
+      background: var(--panel-chip); color: var(--panel-muted); cursor: pointer;
+    }
+    .tcf-tab:hover { border-color: var(--panel-accent); color: var(--panel-accent); }
+    .tcf-tab.active { background: var(--panel-accent); border-color: var(--panel-accent); color: #fff; }
+    .tcf-pane.hidden { display: none; }
+
+    .tcf-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+    .tcf-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 110px; }
+    .tcf-field label { font-family: var(--font-ui); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--panel-muted); }
+    .tcf-field input, .tcf-field select {
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--panel-line-strong);
+      background: #fffaf0; color: #1a100b; font-family: var(--font-mono); font-size: 0.88rem;
+    }
+    .tcf-hint { margin: 6px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--panel-muted); }
+
+    .tcf-stage-wrap {
+      position: relative; width: 100%; border-radius: 8px; overflow: hidden;
+      border: 2px solid var(--panel-line-strong); background: #120b09; touch-action: none;
+    }
+    #tcfCanvas { display: block; width: 100%; max-height: 460px; cursor: crosshair; }
+    .tcf-loupe {
+      position: absolute; top: 10px; right: 10px; width: 116px; height: 116px; border-radius: 8px;
+      border: 2px solid #e8b32d; background: #0d0807; pointer-events: none; image-rendering: pixelated;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.65); display: none;
+    }
+    .tcf-loupe.show { display: block; }
+    .tcf-stage-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: #140c0a; color: #fff8eb; font-family: var(--font-mono); font-size: 0.76rem;
+      border-top: 1px solid rgba(232, 179, 45, 0.3);
+    }
+
+    .tcf-split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; margin-top: 16px; }
+    @media (max-width: 820px) { .tcf-split { grid-template-columns: 1fr; } }
+
+    .tcf-grid-box { overflow-x: auto; padding: 10px; background: #140c0a; border-radius: 8px; border: 1px solid rgba(232, 179, 45, 0.32); }
+    .tcf-grid { display: grid; gap: 6px; width: max-content; }
+    .tcf-cell {
+      width: 62px; height: 62px; border-radius: 8px; position: relative; padding: 0; overflow: hidden;
+      border: 2px solid rgba(255, 248, 235, 0.2); background: #1f1410; color: #fff; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .tcf-cell:hover { border-color: #e8b32d; }
+    .tcf-cell.unset { border-style: dashed; border-color: rgba(255, 248, 235, 0.25); background: rgba(255,255,255,0.03); color: rgba(255,248,235,0.5); }
+    .tcf-cell.conf-high { border-color: #22c55e; }
+    .tcf-cell.conf-low { border-color: #f59e0b; }
+    .tcf-cell.is-ref { box-shadow: 0 0 0 2px #e8b32d inset; }
+    .tcf-cell canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0.72; }
+    .tcf-cell .ar { position: relative; z-index: 2; font-size: 24px; font-weight: 900; text-shadow: 0 2px 6px rgba(0,0,0,0.95); }
+    .tcf-cell .xy { position: absolute; top: 2px; left: 4px; z-index: 3; font-family: var(--font-mono); font-size: 9px; color: #fff8eb; text-shadow: 0 1px 2px #000; }
+    .tcf-cell .cf { position: absolute; bottom: 2px; right: 4px; z-index: 3; font-family: var(--font-mono); font-size: 9px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+    .tcf-cell.conf-high .cf { color: #86efac; }
+    .tcf-cell.conf-low .cf { color: #fde68a; }
+
+    .tcf-dirs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tcf-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--panel-line-strong);
+      background: var(--panel-chip); color: var(--panel-muted); font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; font-weight: 700;
+    }
+    .tcf-pill.on { background: var(--panel-accent); border-color: var(--panel-accent); color: #fff; }
+
+    .tcf-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .tcf-stat { padding: 10px 12px; border-radius: 8px; background: var(--panel-chip); border: 1px solid var(--panel-line-strong); }
+    .tcf-stat .k { font-family: var(--font-ui); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--panel-muted); }
+    .tcf-stat .v { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--panel-text); margin-top: 2px; }
+    .tcf-stat .v.good { color: #166534; }
+    .tcf-stat .v.warn { color: #92400e; }
+    .tcf-stat .v.bad { color: #a6140e; }
+
+    .tcf-progress { height: 10px; border-radius: 999px; background: #1a0f0c; overflow: hidden; border: 1px solid rgba(232, 179, 45, 0.35); margin: 10px 0 6px; }
+    .tcf-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #a6140e, #e8b32d); transition: width 0.12s linear; }
+
+    .tcf-out {
+      padding: 10px 12px; border-radius: 8px; background: #120b09; color: #fff8eb;
+      border: 1px solid rgba(232, 179, 45, 0.28); font-family: var(--font-mono); font-size: 0.8rem;
+      max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+    }
+    .tcf-match {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 6px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #dcfce7;
+    }
+    .tcf-match-actions { display: flex; gap: 6px; align-items: center; }
+    .tcf-mini-btn {
+      padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(232, 179, 45, 0.5);
+      background: #1f1410; color: #fde68a; font-family: var(--font-mono); font-size: 0.72rem; cursor: pointer; text-decoration: none;
+    }
+    .tcf-mini-btn:hover { background: #e8b32d; color: #120b09; }
+
+    details.tcf-adv { margin-top: 14px; border: 1px solid var(--panel-line-strong); border-radius: 8px; background: var(--panel-chip); padding: 10px 12px; }
+    details.tcf-adv summary { cursor: pointer; font-family: var(--font-ui); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--panel-text); }
+    .tcf-off-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+    .tcf-off-row input[type="number"] { width: 64px; padding: 5px 6px; font-family: var(--font-mono); border: 1px solid var(--panel-line-strong); border-radius: 5px; background: #fff; color: #1a100b; }
+    .tcf-off-row input[type="text"] { width: 46px; padding: 5px 6px; font-family: var(--font-mono); text-align: center; border: 1px solid var(--panel-line-strong); border-radius: 5px; background: #fff; color: #1a100b; }
+
+    .tcf-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.8rem; margin-top: 10px; }
+    .tcf-table th, .tcf-table td { padding: 8px 10px; border-bottom: 1px solid var(--panel-line); text-align: left; color: var(--panel-text); }
+    .tcf-table th { font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; color: var(--panel-muted); }
+    .tcf-verdict-ok { color: #166534; font-weight: 700; }
+    .tcf-verdict-warn { color: #92400e; font-weight: 700; }
+    .tcf-verdict-bad { color: #a6140e; font-weight: 700; }
+
+    .tcf-file-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .tcf-file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="perf-indicator" id="perfIndicator">
+    <span class="perf-icon" aria-hidden="true">⚡</span>
+    <span class="perf-text">Performance Mode</span>
+  </div>
+
+  <main id="main-content" class="main-content">
+    <section class="tool-page">
+      <div class="container">
+        <div class="back-row">
+          <a href="../tools.html" class="back-link">‹ Back to tools</a>
+          <span class="back-hint">100% Client-Side · Zero Uploads</span>
+        </div>
+
+        <div class="tool-header reveal">
+          <div class="tool-badges"><span class="badge">JAVA EDITION · SCREENSHOT CRACKER</span></div>
+          <h1 class="tool-title">Texture &amp; Screenshot Coords Finder</h1>
+          <p class="tool-subtitle">Drop a Minecraft Java screenshot, click 4 corners of a dirt/grass/sand patch, auto-detect block texture rotations with perspective warp, and find exact coordinates right in your browser.</p>
+        </div>
+
+        <div class="tool-container">
+          <div class="tool-card-main reveal stagger-1">
+            <div class="tcf-tabs" role="tablist">
+              <button type="button" class="tcf-tab active" data-tab="solver" role="tab">Screenshot → Coords</button>
+              <button type="button" class="tcf-tab" data-tab="lookup" role="tab">Coord Lookup</button>
+              <button type="button" class="tcf-tab" data-tab="guide" role="tab">How It Works &amp; Limits</button>
+            </div>
+
+            <!-- TAB 1: SCREENSHOT -> COORDS -->
+            <div id="tcf-pane-solver" class="tcf-pane">
+              <div class="tcf-row">
+                <label class="btn btn-primary tcf-file-btn">
+                  Upload Screenshot
+                  <input type="file" id="tcfShotInput" accept="image/*">
+                </label>
+                <button type="button" class="btn btn-secondary" id="tcfDemoBtn">Try Demo Screenshot</button>
+                <label class="btn btn-secondary tcf-file-btn" title="Optional: upload dirt.png / grass_block_top.png from your Minecraft jar for absolute 0° matching">
+                  Custom Ref PNG (Optional)
+                  <input type="file" id="tcfRefInput" accept="image/png,image/webp,image/jpeg">
+                </label>
+                <button type="button" class="btn btn-secondary" id="tcfBundledStoneBtn" title="Use AntigleForge's bundled stone texture">Use Stone Ref</button>
+                <button type="button" class="btn btn-secondary" id="tcfClearCornersBtn">Reset Corners</button>
+              </div>
+
+              <div class="tcf-row">
+                <div class="tcf-field" style="max-width:110px;">
+                  <label for="tcfCols">Grid Cols (X)</label>
+                  <input type="number" id="tcfCols" min="2" max="7" value="4">
+                </div>
+                <div class="tcf-field" style="max-width:110px;">
+                  <label for="tcfRows">Grid Rows (Z)</label>
+                  <input type="number" id="tcfRows" min="2" max="7" value="4">
+                </div>
+                <div class="tcf-field" style="max-width:165px;">
+                  <label for="tcfRefCell">0° Reference Cell</label>
+                  <select id="tcfRefCell"></select>
+                </div>
+                <button type="button" class="btn btn-primary" id="tcfAutoDetectBtn" style="min-width:190px;">Auto-Detect Rotations</button>
+              </div>
+
+              <div class="tcf-stage-wrap">
+                <canvas id="tcfCanvas" width="900" height="440"></canvas>
+                <canvas id="tcfLoupe" class="tcf-loupe" width="116" height="116"></canvas>
+                <div class="tcf-stage-bar">
+                  <span id="tcfStageStatus">Upload a screenshot (or paste Ctrl+V), or click "Try Demo Screenshot".</span>
+                  <span id="tcfCornerStatus">Corners: 0 / 4</span>
+                </div>
+              </div>
+              <p class="tcf-hint">Click the 4 outer corners of a flat dirt/grass/sand/stone patch: <strong>Top-Left → Top-Right → Bottom-Right → Bottom-Left</strong>. Drag any pin to fine-tune. A magnifying loupe appears while placing/dragging.</p>
+
+              <div class="tcf-split">
+                <!-- Left: Detected Rotation Grid + Offsets -->
+                <div>
+                  <div class="tool-card-header" style="margin-bottom:8px;">
+                    <span>Detected Rotation Grid</span>
+                    <button type="button" class="btn btn-secondary" id="tcfClearGridBtn" style="margin-left:auto;min-height:30px;padding:3px 10px;font-size:0.74rem;">Clear</button>
+                  </div>
+                  <div class="tcf-grid-box">
+                    <div id="tcfGrid" class="tcf-grid"></div>
+                  </div>
+                  <p class="tcf-hint">Green border = crisp match. Amber border = check/skip (shadow, chest, flower, or blur). Left-click cycles <code>↑ → ↓ ← → skip</code>; right-click toggles <code>skip</code>.</p>
+
+                  <details class="tcf-adv">
+                    <summary>Advanced: Block Mode (Side) &amp; Flower / Dripstone Offsets</summary>
+                    <p class="tcf-hint">Toggle <strong>2-way side mode</strong> if your patch shows stone/deepslate/bedrock sides instead of tops (cuts entropy from 2 bits to 1 bit per block).</p>
+                    <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:0.84rem;color:var(--panel-text);cursor:pointer;">
+                      <input type="checkbox" id="tcfSideMode"> Treat grid cells as 2-way side faces (0 / 1)
+                    </label>
+                    <hr style="border:0;border-top:1px dashed var(--panel-line);margin:10px 0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                      <span style="font-size:0.82rem;font-weight:700;color:var(--panel-text);">Plant / Flower / Dripstone Offsets (Hensel bit lifting)</span>
+                      <button type="button" class="btn btn-secondary" id="tcfAddOffsetBtn" style="min-height:28px;padding:3px 10px;font-size:0.74rem;">+ Add Offset</button>
+                    </div>
+                    <p class="tcf-hint">Nibbles are <code>0–15</code> or <code>*</code> for unknown axis. Offsets ignore Y and prune huge X/Z ranges fast.</p>
+                    <div id="tcfOffsetsList"></div>
+                  </details>
+                </div>
+
+                <!-- Right: Search Settings + Results -->
+                <div>
+                  <div class="tool-card-header" style="margin-bottom:8px;">Search Settings</div>
+                  <div class="tcf-row">
+                    <div class="tcf-field" style="flex:2;">
+                      <label for="tcfAlg">Minecraft Version / Algorithm</label>
+                      <select id="tcfAlg">
+                        <option value="AUTO">Auto-Try All 5 Versions (safest)</option>
+                        <option value="Vanilla-3" selected>Vanilla-3 (MC 1.21.2+)</option>
+                        <option value="Vanilla-2">Vanilla-2 (MC 1.13 – 1.21.1)</option>
+                        <option value="Vanilla-1">Vanilla-1 (MC ≤ 1.12.2)</option>
+                        <option value="Sodium-2">Sodium-2 (4.2–4.8 / MC 1.19–1.19.3)</option>
+                        <option value="Sodium-1">Sodium-1 (1.0–4.1 / MC 1.16–1.18.2)</option>
+                      </select>
+                    </div>
+                    <div class="tcf-field" style="max-width:95px;">
+                      <label for="tcfErrTol">Errors OK</label>
+                      <input type="number" id="tcfErrTol" min="0" max="4" value="0">
+                    </div>
+                  </div>
+                  <div class="tcf-row">
+                    <div class="tcf-field"><label for="tcfXMin">X Start</label><input type="number" id="tcfXMin" value="-500"></div>
+                    <div class="tcf-field"><label for="tcfXMax">X End</label><input type="number" id="tcfXMax" value="500"></div>
+                  </div>
+                  <div class="tcf-row">
+                    <div class="tcf-field"><label for="tcfYMin">Y Start</label><input type="number" id="tcfYMin" value="60"></div>
+                    <div class="tcf-field"><label for="tcfYMax">Y End</label><input type="number" id="tcfYMax" value="160"></div>
+                  </div>
+                  <div class="tcf-row">
+                    <div class="tcf-field"><label for="tcfZMin">Z Start</label><input type="number" id="tcfZMin" value="-500"></div>
+                    <div class="tcf-field"><label for="tcfZMax">Z End</label><input type="number" id="tcfZMax" value="500"></div>
+                  </div>
+                  <div style="margin-bottom:10px;">
+                    <span style="display:block;font-family:var(--font-ui);font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--panel-muted);margin-bottom:5px;">Facing Directions</span>
+                    <div class="tcf-dirs" id="tcfDirs">
+                      <button type="button" class="tcf-pill on" data-dir="0">0°</button>
+                      <button type="button" class="tcf-pill on" data-dir="90">90°</button>
+                      <button type="button" class="tcf-pill on" data-dir="180">180°</button>
+                      <button type="button" class="tcf-pill on" data-dir="270">270°</button>
+                    </div>
+                    <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:0.79rem;color:var(--panel-text);cursor:pointer;">
+                      <input type="checkbox" id="tcfRefPhase" checked> Unknown 0° base orientation (try all 4 phases — required for self-ref)
+                    </label>
+                  </div>
+
+                  <div class="tcf-stats">
+                    <div class="tcf-stat"><div class="k">Positions</div><div class="v" id="tcfStPos">-</div></div>
+                    <div class="tcf-stat"><div class="k">Entropy</div><div class="v" id="tcfStBits">-</div></div>
+                    <div class="tcf-stat"><div class="k">Exp. False+</div><div class="v" id="tcfStExp">-</div></div>
+                    <div class="tcf-stat"><div class="k">Unique Odds</div><div class="v" id="tcfStUniq">-</div></div>
+                  </div>
+
+                  <div class="tcf-row" style="margin-top:8px;">
+                    <button type="button" class="btn btn-primary" id="tcfScanBtn" style="flex:1;">Find Coordinates</button>
+                    <button type="button" class="btn btn-secondary" id="tcfStopBtn" disabled>Stop</button>
+                  </div>
+                  <div class="tcf-row" style="margin-top:6px;">
+                    <button type="button" class="btn btn-secondary" id="tcfExportBtn" style="flex:1;">Export .conf (GPU / Colab)</button>
+                  </div>
+
+                  <div class="tcf-progress"><div class="tcf-progress-fill" id="tcfProgFill"></div></div>
+                  <p class="tcf-hint" id="tcfProgText" style="margin-top:0;margin-bottom:8px;">Ready. Runs multi-core Web Workers inside your browser tab.</p>
+                  <div class="tcf-out" id="tcfOut" aria-live="polite">
+                    <span style="opacity:0.7;">Matches will appear here with instant /tp copy.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: COORD LOOKUP -->
+            <div id="tcf-pane-lookup" class="tcf-pane hidden">
+              <p class="tcf-hint" style="margin-top:0;margin-bottom:12px;">Inspect the exact deterministic model index, top/side rotation, netherrack face rotations, and Y-independent plant offset for any Minecraft Java coordinate.</p>
+              <div class="tcf-row" style="max-width:520px;">
+                <div class="tcf-field"><label for="lkX">X</label><input type="number" id="lkX" value="-360"></div>
+                <div class="tcf-field"><label for="lkY">Y</label><input type="number" id="lkY" value="72"></div>
+                <div class="tcf-field"><label for="lkZ">Z</label><input type="number" id="lkZ" value="130"></div>
+                <button type="button" class="btn btn-primary" id="lkBtn">Inspect</button>
+              </div>
+              <div id="lkTableWrap"></div>
+            </div>
+
+            <!-- TAB 3: GUIDE & REALITY CHECK -->
+            <div id="tcf-pane-guide" class="tcf-pane hidden">
+              <p class="tcf-hint" style="margin-top:0;">Minecraft Java hashes every block's <code>(X, Y, Z)</code> into a deterministic rotation seed — no world seed required. Here is what works and where the real limits are:</p>
+              <table class="tcf-table">
+                <thead><tr><th>Fact / Limit</th><th>Status</th><th>Details</th></tr></thead>
+                <tbody>
+                  <tr><td>Same rotation in every Java world</td><td class="tcf-verdict-ok">TRUE</td><td><code>Mth.getSeed(x, y, z)</code> depends only on coordinates, not world seed.</td></tr>
+                  <tr><td>No debug stick needed for flat patches</td><td class="tcf-verdict-ok">TRUE</td><td>4-corner projective homography + NCC compares every tile to a reference block (or your own vanilla PNG) right in the browser.</td></tr>
+                  <tr><td>Flowers / grass / dripstone full-world cracking</td><td class="tcf-verdict-ok">TRUE</td><td>Uses <code>getSeed(x, 0, z)</code> (Y-independent), enabling Hensel bit lifting.</td></tr>
+                  <tr><td>12–16 dirt blocks in a 100M area (±500, 100 Y)</td><td class="tcf-verdict-warn">BOUNDED</td><td>Expected false+: 12 → 5.96, 15 → 0.093, 16 → 0.023. Huge ±225K searches need Export .conf → Rust GPU / Google Colab T4.</td></tr>
+                  <tr><td>Fully blind 0-click screenshot detection</td><td class="tcf-verdict-bad">NO</td><td>Shadows, FOV distortion, HUD, grass tufts, and compression require clicking 4 corners first (takes ~5 seconds) and tweaking amber low-confidence tiles if needed.</td></tr>
+                  <tr><td>Bedrock / NoTextureRotations / blurry JPEG</td><td class="tcf-verdict-bad">UNSUPPORTED</td><td>Only unmodded Java texture rotations work reliably.</td></tr>
+                </tbody>
+              </table>
+              <p class="tcf-hint" style="margin-top:12px;">
+                Tip: After finding coordinates, click <strong>Chunk/Region</strong> next to any match to open it inside the <a href="./coordinate-converter.html">Coordinate Converter</a>. For massive multiplayer scans, export <code>coordsfinder.conf</code> and run it with <code>ALaggyDev/CoordsFinder</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/performance.js?v=5"></script>
+  <script src="../assets/js/main.js?v=5"></script>
+  <script src="../assets/js/components.js?v=5"></script>
+  <script src="../assets/js/tools/texture-coords-core.js?v=1"></script>
+  <script src="../assets/js/tools/texture-coords-ui.js?v=1"></script>
+  <script>
+    AntigleComponents.init([
+      { q: 'Does my screenshot get uploaded to any server?', a: 'Never. Perspective warping, NCC auto-detection, and multi-core Web Worker scanning all run <strong>100% locally inside your browser tab</strong>.' },
+      { q: 'Why does it ask me to click 4 corners instead of guessing automatically?', a: 'Clicking the 4 outer corners of a flat patch lets a 3×3 perspective homography unwrap tilted screenshots accurately in &lt;50ms — even without AI models or Mojang textures. Any low-confidence tile is flagged amber so you can skip or rotate just that cell.' },
+      { q: 'What is the Self-Reference Cell (0°)?', a: 'Instead of shipping copyrighted Minecraft textures, the detector uses one clean block from your own screenshot as the 0° reference and compares every other block against its 4 rotations. Leaving all 4 facing directions enabled handles the true world orientation automatically.' },
+      { q: 'What if I do not know which Minecraft version took the screenshot?', a: 'Choose <strong>Auto-Try All 5 Versions</strong>. It sweeps Vanilla-3 (1.21.2+), Vanilla-2 (1.13–1.21.1), Vanilla-1 (≤1.12.2), Sodium-2, and Sodium-1 in order.' },
+      { q: 'Can this crack a full 60M×60M world from dirt alone?', a: 'No — that is ~7×10¹⁷ positions. Browser scanning handles bounded areas (like ±500 blocks) smoothly. For huge areas, click <strong>Export .conf</strong> and run it with a GPU scanner (<code>ALaggyDev/CoordsFinder</code> or Colab T4), or use Y-independent plant/flower offsets.' }
+    ]);
+  </script>
+</body>
+</html>
