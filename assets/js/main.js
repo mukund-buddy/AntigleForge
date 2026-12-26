@@ -1,89 +1,227 @@
 /* ========================================
    AntigleForge - Main JavaScript
-   Core Functionality + Animations
+   Core Functionality + Spring/Motion Animations (Performance-Mode aware)
    ======================================== */
 
 const AntigleForge = (() => {
-  // State
   let isInitialized = false;
+
+  function reducedMotion() {
+    return document.body.classList.contains('performance-mode') ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 
   function init() {
     if (isInitialized) return;
     isInitialized = true;
 
-    /* Navigation (hamburger, language switcher) lives in components.js now.
-       Binding it here as well toggled the menu twice, so it never opened. */
-    setupFAQs();
     setupLazyLoading();
     setupScrollReveal();
     setupCardEffects();
+    setupCountUp();
+    setupHomeFilters();
+    setupForgeSparks();
   }
-
-  /* Navigation is owned by components.js (header is injected there).
-     Do not bind hamburger handlers here or clicks fire twice. */
-
-  /* FAQ accordion handling lives entirely in components.js (delegated
-     document-level listener). Binding here too broke the accordion:
-     direct handler added .open, then the delegated handler saw it open
-     and removed it again, so FAQs never expanded. */
-  function setupFAQs() {}
 
   function setupLazyLoading() {
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          const tool = entry.target;
-          const toolName = tool.dataset.tool;
-          tool.classList.add('loaded');
+          entry.target.classList.add('loaded');
         }
       });
-    }, {
-      rootMargin: '50px',
-      threshold: 0.1
-    });
+    }, { rootMargin: '50px', threshold: 0.1 });
 
-    document.querySelectorAll('[data-tool]').forEach(tool => {
-      observer.observe(tool);
-    });
+    document.querySelectorAll('[data-tool]').forEach((tool) => observer.observe(tool));
   }
 
-  /**
-   * Setup scroll reveal animations
-   */
   function setupScrollReveal() {
     const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
-    
     if (revealElements.length === 0) return;
 
+    if (reducedMotion()) {
+      revealElements.forEach((el) => el.classList.add('revealed'));
+      return;
+    }
+
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
+      let batchIdx = 0;
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
+          entry.target.style.setProperty('--reveal-delay', `${Math.min(batchIdx * 45, 270)}ms`);
+          batchIdx++;
           entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
         }
       });
-    }, {
-      threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px'
-    });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
 
-    revealElements.forEach(el => observer.observe(el));
+    revealElements.forEach((el) => observer.observe(el));
   }
 
-  /**
-   * Setup card mouse tracking effects
-   */
   function setupCardEffects() {
+    const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!finePointer) return;
+
     const cards = document.querySelectorAll('.tool-card, .feature-card');
-    
-    cards.forEach(card => {
+    cards.forEach((card) => {
       card.addEventListener('mousemove', (e) => {
+        if (reducedMotion()) return;
         const rect = card.getBoundingClientRect();
         const x = ((e.clientX - rect.left) / rect.width) * 100;
         const y = ((e.clientY - rect.top) / rect.height) * 100;
         card.style.setProperty('--mouse-x', `${x}%`);
         card.style.setProperty('--mouse-y', `${y}%`);
+        const tiltX = ((y - 50) / 50) * -2.8;
+        const tiltY = ((x - 50) / 50) * 2.8;
+        card.style.transform = `perspective(700px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-3px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
       });
     });
+
+    const heroVisual = document.getElementById('forgeHeroVisual');
+    if (heroVisual) {
+      heroVisual.addEventListener('mousemove', (e) => {
+        if (reducedMotion()) return;
+        const rect = heroVisual.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
+        const y = ((e.clientY - rect.top) / rect.height - 0.5) * -8;
+        heroVisual.style.animation = 'none';
+        heroVisual.style.transform = `perspective(900px) rotateX(${y.toFixed(2)}deg) rotateY(${x.toFixed(2)}deg) scale(1.015)`;
+      });
+      heroVisual.addEventListener('mouseleave', () => {
+        heroVisual.style.transform = '';
+        if (!reducedMotion()) heroVisual.style.animation = '';
+      });
+    }
+  }
+
+  function setupForgeSparks() {
+    const hero = document.querySelector('.forge-hero');
+    if (!hero || reducedMotion()) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'forgeSparkCanvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.7;';
+    hero.insertBefore(canvas, hero.firstChild);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const count = window.innerWidth < 768 ? 14 : 26;
+    let w = 0, h = 0, raf = 0, visible = true;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = hero.clientWidth || window.innerWidth;
+      h = hero.clientHeight || 520;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const sparks = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * 1400,
+      y: Math.random() * 600,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -(0.3 + Math.random() * 0.55),
+      r: 1.1 + Math.random() * 2.1,
+      a: 0.22 + Math.random() * 0.55,
+      gold: i % 3 !== 0
+    }));
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[0] ? entries[0].isIntersecting : true;
+    }, { threshold: 0.01 });
+    io.observe(hero);
+
+    function frame() {
+      if (!reducedMotion() && !document.hidden && visible && w > 0) {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < sparks.length; i++) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          if (s.y < -10) { s.y = h + 8; s.x = Math.random() * w; }
+          if (s.x < 0) s.x = w;
+          if (s.x > w) s.x = 0;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.gold ? `rgba(232,179,45,${s.a})` : `rgba(211,36,27,${s.a})`;
+          ctx.fill();
+        }
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    window.addEventListener('pagehide', () => { cancelAnimationFrame(raf); io.disconnect(); }, { once: true });
+  }
+
+  function setupCountUp() {
+    const nums = document.querySelectorAll('[data-count-to]');
+    if (!nums.length) return;
+    if (reducedMotion()) {
+      nums.forEach((el) => { el.textContent = el.dataset.countTo + (el.dataset.countSuffix || ''); });
+      return;
+    }
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.dataset.countTo, 10) || 0;
+        const suffix = el.dataset.countSuffix || '';
+        const start = performance.now();
+        const dur = 650;
+        function tick(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = Math.round(target * eased) + suffix;
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        obs.unobserve(el);
+      });
+    }, { threshold: 0.2 });
+    nums.forEach((el) => obs.observe(el));
+  }
+
+  function setupHomeFilters() {
+    const grid = document.getElementById('toolsGrid');
+    const search = document.getElementById('heroToolSearch');
+    const catBtns = document.querySelectorAll('.forge-cat-btn[data-cat]');
+    if (!grid) return;
+
+    const cards = Array.from(grid.querySelectorAll('.tool-card'));
+    let activeCat = 'all';
+
+    function apply() {
+      const q = (search ? search.value : '').trim().toLowerCase();
+      cards.forEach((card) => {
+        const cat = (card.dataset.cat || 'all').toLowerCase();
+        const text = (card.textContent || '').toLowerCase();
+        const okCat = activeCat === 'all' || cat === activeCat;
+        const okQ = !q || text.includes(q);
+        card.style.display = (okCat && okQ) ? '' : 'none';
+      });
+    }
+
+    catBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = (btn.dataset.cat || 'all').toLowerCase();
+        catBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        apply();
+      });
+    });
+
+    if (search) {
+      search.addEventListener('input', apply);
+    }
   }
 
   async function copyToClipboard(text) {
@@ -102,7 +240,7 @@ const AntigleForge = (() => {
         document.execCommand('copy');
         showToast('Copied to clipboard!');
         return true;
-      } catch (err) {
+      } catch (e) {
         showToast('Failed to copy', true);
         return false;
       } finally {
@@ -114,7 +252,6 @@ const AntigleForge = (() => {
   function showToast(message, isError = false) {
     const existing = document.querySelector('.toast');
     if (existing) existing.remove();
-
     const toast = document.createElement('div');
     toast.className = `toast ${isError ? 'toast-error' : 'toast-success'}`;
     toast.textContent = message;
@@ -132,9 +269,7 @@ const AntigleForge = (() => {
       z-index: 1000;
       animation: toastIn 0.3s ease;
     `;
-
     document.body.appendChild(toast);
-
     setTimeout(() => {
       toast.style.animation = 'toastOut 0.3s ease';
       setTimeout(() => toast.remove(), 300);
@@ -142,9 +277,7 @@ const AntigleForge = (() => {
   }
 
   function generateUUID() {
-    if (window.crypto && crypto.randomUUID) {
-      return crypto.randomUUID();
-    }
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     if (window.crypto && crypto.getRandomValues) {
       return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
         const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15;
@@ -160,12 +293,8 @@ const AntigleForge = (() => {
   function debounce(func, wait) {
     let timeout;
     return function executedFunction(...args) {
-      const later = () => {
-        clearTimeout(timeout);
-        func(...args);
-      };
       clearTimeout(timeout);
-      timeout = setTimeout(later, wait);
+      timeout = setTimeout(() => func(...args), wait);
     };
   }
 
@@ -180,39 +309,13 @@ const AntigleForge = (() => {
     };
   }
 
-  return {
-    init,
-    copyToClipboard,
-    showToast,
-    generateUUID,
-    debounce,
-    throttle
-  };
+  return { init, copyToClipboard, showToast, generateUUID, debounce, throttle };
 })();
 
-// Add CSS for toasts
 const toastStyles = document.createElement('style');
 toastStyles.textContent = `
-  @keyframes toastIn {
-    from {
-      opacity: 0;
-      transform: translateX(-50%) translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  }
-  @keyframes toastOut {
-    from {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateX(-50%) translateY(20px);
-    }
-  }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+  @keyframes toastOut { from { opacity: 1; transform: translateX(-50%) translateY(0); } to { opacity: 0; transform: translateX(-50%) translateY(20px); } }
 `;
 document.head.appendChild(toastStyles);
 

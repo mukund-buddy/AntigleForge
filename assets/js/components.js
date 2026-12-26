@@ -1,11 +1,5 @@
 /* ============================================================
-   AntigleForge - Shared Components (Single Source of Truth)
-   Header + Footer + FAQ (injected across all pages from here)
-
-   Header, footer aur FAQ sirf isi file me edit karo.
-   Har page (index.html sahit) yahin se inject karta hai.
-
-   Depends on: nothing. Safe to load on every page.
+   AntigleForge - Shared Components (Header, Mobile Sidebar Drawer, Footer, FAQ, Back-to-Top)
    ============================================================ */
 
 const AntigleComponents = (() => {
@@ -14,12 +8,9 @@ const AntigleComponents = (() => {
   let headerBound = false;
   let storedFaqs = null;
 
-  /* ----------------------------------------------------------
-     Paths / page detection
-     ---------------------------------------------------------- */
-
   function getBasePath() {
     const path = window.location.pathname.replace(/\\/g, '/');
+    if (path.includes('/tools/bedrock-world-editor')) return '../../';
     if (path.includes('/tools/')) return '../';
     return './';
   }
@@ -42,10 +33,6 @@ const AntigleComponents = (() => {
     return page === target ? ' active' : '';
   }
 
-  /* ----------------------------------------------------------
-     Icons (inline so there is no extra request)
-     ---------------------------------------------------------- */
-
   const ICONS = {
     youtube:
       '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -67,10 +54,6 @@ const AntigleComponents = (() => {
       '<polyline points="6 9 12 15 18 9"/></svg>'
   };
 
-  /* ----------------------------------------------------------
-     Header
-     ---------------------------------------------------------- */
-
   function getHeader() {
     const page = getPage();
     const base = getBasePath();
@@ -87,6 +70,8 @@ const AntigleComponents = (() => {
         <ul class="navbar-nav" id="navbar-nav">
           <li><a href="${base}index.html" class="nav-link${navActive(page, 'home')}">Home</a></li>
           <li><a href="${base}tools.html" class="nav-link${navActive(page, 'tools')}">Tools</a></li>
+          <li><a href="${base}mode.html" class="nav-link${navActive(page, 'mode')}">Mode</a></li>
+          <li><a href="${base}about.html" class="nav-link${navActive(page, 'about')}">About</a></li>
         </ul>
 
         <div class="navbar-actions">
@@ -95,8 +80,8 @@ const AntigleComponents = (() => {
             ${ICONS.youtube}
           </a>
 
-          <button type="button" class="hamburger" id="hamburger" aria-label="Toggle navigation menu"
-                  aria-expanded="false" aria-controls="navbar-nav">
+          <button type="button" class="hamburger" id="hamburger" aria-label="Open navigation sidebar"
+                  aria-expanded="false" aria-controls="af-drawer">
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
@@ -104,12 +89,54 @@ const AntigleComponents = (() => {
         </div>
       </div>
     </nav>
-  </header>`;
-  }
+  </header>
 
-  /* ----------------------------------------------------------
-     Footer (includes mode.html + @antigle_official Instagram)
-     ---------------------------------------------------------- */
+  <div class="af-drawer" id="af-drawer" aria-hidden="true">
+    <div class="af-drawer__backdrop" data-drawer-close></div>
+    <aside class="af-drawer__panel" role="dialog" aria-modal="true" aria-label="AntigleForge Sidebar">
+      <div class="af-drawer__head">
+        <a href="${base}index.html" class="navbar-brand" aria-label="AntigleForge home">
+          <img src="${base}assets/images/logo-mark.svg" alt="" class="brand-logo" width="32" height="32" decoding="async">
+          <span class="brand-text">Antigle<span class="brand-accent">Forge</span></span>
+        </a>
+        <button type="button" class="af-drawer__close" id="af-drawer-close" aria-label="Close sidebar" data-drawer-close>✕</button>
+      </div>
+
+      <div class="af-drawer__group">
+        <div class="af-drawer__label">Navigation</div>
+        <a href="${base}index.html" class="af-drawer__link${page === 'home' ? ' is-active' : ''}"><span>Home</span></a>
+        <a href="${base}tools.html" class="af-drawer__link${page === 'tools' || page === 'tool-detail' ? ' is-active' : ''}"><span>All Tools</span><span class="af-drawer__badge">26.70</span></a>
+        <a href="${base}mode.html" class="af-drawer__link${page === 'mode' ? ' is-active' : ''}"><span>Visual / Performance Mode</span></a>
+        <a href="${base}about.html" class="af-drawer__link${page === 'about' ? ' is-active' : ''}"><span>About</span></a>
+      </div>
+
+      <div class="af-drawer__group">
+        <div class="af-drawer__label">Ecosystem (Main Site)</div>
+        <a href="https://not-gaming-playz.pages.dev" target="_blank" rel="noopener noreferrer" class="af-drawer__link">
+          <div>
+            <span>The Antigle (Not Gaming Playz)</span>
+            <small style="display:block">Texture Packs, Guides &amp; HoloPack</small>
+          </div>
+          <span>↗</span>
+        </a>
+      </div>
+
+      <div class="af-drawer__group">
+        <div class="af-drawer__label">Legal &amp; Lawful Info</div>
+        <a href="${base}privacy.html" class="af-drawer__link${page === 'privacy' ? ' is-active' : ''}"><span>Privacy Policy</span><small>Zero tracking</small></a>
+        <a href="${base}terms.html" class="af-drawer__link${page === 'terms' ? ' is-active' : ''}"><span>Terms of Use</span></a>
+        <a href="${base}about.html#disclaimer" class="af-drawer__link"><span>Mojang Disclaimer</span></a>
+      </div>
+
+      <div class="af-drawer__group">
+        <div class="af-drawer__label">Connect</div>
+        <a href="https://youtube.com/@notgamingplayz" target="_blank" rel="noopener noreferrer" class="af-drawer__link"><span>YouTube (@notgamingplayz)</span><span>↗</span></a>
+        <a href="https://www.instagram.com/antigle_official/" target="_blank" rel="noopener noreferrer" class="af-drawer__link"><span>Instagram (@antigle_official)</span><span>↗</span></a>
+        <a href="https://github.com/mukund-buddy" target="_blank" rel="noopener noreferrer" class="af-drawer__link"><span>GitHub (mukund-buddy)</span><span>↗</span></a>
+      </div>
+    </aside>
+  </div>`;
+  }
 
   const FOOTER_HTML = `
   <footer class="footer site-footer">
@@ -120,7 +147,7 @@ const AntigleComponents = (() => {
             <img src="__BASE__assets/images/logo-mark.svg" alt="" class="brand-logo brand-logo-sm" width="32" height="32" decoding="async">
             <span class="brand-text brand-text-sm">Antigle<span class="brand-accent">Forge</span></span>
           </a>
-          <p class="footer-desc">Free, private Minecraft tools. Everything runs in your browser — no uploads, no accounts, no tracking.</p>
+          <p class="footer-desc">Free, private Minecraft tools running 100% locally in your browser. Sister site to <a href="https://not-gaming-playz.pages.dev" target="_blank" rel="noopener noreferrer">The Antigle</a>.</p>
         </div>
 
         <div class="footer-col">
@@ -130,6 +157,7 @@ const AntigleComponents = (() => {
             <li><a href="__BASE__tools.html" class="footer-link">All Tools</a></li>
             <li><a href="__BASE__mode.html" class="footer-link">Choose Mode</a></li>
             <li><a href="__BASE__about.html" class="footer-link">About</a></li>
+            <li><a href="https://not-gaming-playz.pages.dev" target="_blank" rel="noopener noreferrer" class="footer-link">The Antigle (Packs &amp; Guides) ↗</a></li>
           </ul>
         </div>
 
@@ -138,6 +166,7 @@ const AntigleComponents = (() => {
           <ul class="footer-list">
             <li><a href="__BASE__privacy.html" class="footer-link">Privacy Policy</a></li>
             <li><a href="__BASE__terms.html" class="footer-link">Terms of Use</a></li>
+            <li><a href="__BASE__about.html#disclaimer" class="footer-link">Mojang Disclaimer</a></li>
           </ul>
         </div>
 
@@ -170,17 +199,23 @@ const AntigleComponents = (() => {
         <p>
           <span>&copy; <span id="footerYear">2026</span> AntigleForge</span>
           <span class="footer-dot" aria-hidden="true">·</span>
-          <span>All rights reserved.</span>
+          <span>Not affiliated with Mojang or Microsoft.</span>
           <span class="footer-dot" aria-hidden="true">·</span>
           <span>Created by Mukund</span>
         </p>
       </div>
     </div>
-  </footer>`;
+  </footer>
 
-  /* ----------------------------------------------------------
-     FAQ (accessible, deterministic accordion)
-     ---------------------------------------------------------- */
+  <button type="button" class="af-back-top" id="af-back-top" aria-label="Back to top">
+    <svg class="af-back-top__ring" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="af-back-top__track" cx="24" cy="24" r="22"></circle>
+      <circle class="af-back-top__prog" id="af-back-prog" cx="24" cy="24" r="22"></circle>
+    </svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>`;
 
   function renderAnswer(text) {
     return String(text)
@@ -238,7 +273,6 @@ const AntigleComponents = (() => {
     const main = document.querySelector('main');
     if (!main) return;
 
-    // Remove any pre-existing FAQ block so components.js always owns a clean instance
     const existingBlock = document.querySelector('.faq-block') || document.querySelector('.faq-section');
     if (existingBlock) {
       const parentSec = existingBlock.closest('section.faq-block') || existingBlock;
@@ -309,10 +343,6 @@ const AntigleComponents = (() => {
     bindFAQButtons(faqSection);
   }
 
-  /* ----------------------------------------------------------
-     Wiring
-     ---------------------------------------------------------- */
-
   function injectHeader() {
     if (headerReady || !document.body) return;
     headerReady = true;
@@ -338,11 +368,17 @@ const AntigleComponents = (() => {
     if (year) year.textContent = String(new Date().getFullYear());
   }
 
-  function closeMenu(hamburger, nav) {
-    if (!hamburger || !nav) return;
-    hamburger.classList.remove('active');
-    nav.classList.remove('active');
-    hamburger.setAttribute('aria-expanded', 'false');
+  function setDrawerOpen(open) {
+    const drawer = document.getElementById('af-drawer');
+    const hamburger = document.getElementById('hamburger');
+    if (!drawer) return;
+    drawer.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (hamburger) {
+      hamburger.classList.toggle('active', open);
+      hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    document.body.style.overflow = open ? 'hidden' : '';
   }
 
   function setupHeader() {
@@ -350,38 +386,51 @@ const AntigleComponents = (() => {
     headerBound = true;
 
     const hamburger = document.getElementById('hamburger');
-    const nav = document.getElementById('navbar-nav');
+    const drawer = document.getElementById('af-drawer');
 
-    if (hamburger && nav) {
+    if (hamburger) {
       hamburger.addEventListener('click', () => {
-        const open = !nav.classList.contains('active');
-        nav.classList.toggle('active', open);
-        hamburger.classList.toggle('active', open);
-        hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-
-      nav.querySelectorAll('.nav-link').forEach((link) => {
-        link.addEventListener('click', () => closeMenu(hamburger, nav));
+        const isOpen = drawer && drawer.classList.contains('is-open');
+        setDrawerOpen(!isOpen);
       });
     }
 
-    document.addEventListener('click', (e) => {
-      if (hamburger && nav && !hamburger.contains(e.target) && !nav.contains(e.target)) {
-        closeMenu(hamburger, nav);
-      }
-    });
+    if (drawer) {
+      drawer.querySelectorAll('[data-drawer-close]').forEach((el) => {
+        el.addEventListener('click', () => setDrawerOpen(false));
+      });
+      drawer.querySelectorAll('a').forEach((el) => {
+        el.addEventListener('click', () => setDrawerOpen(false));
+      });
+    }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeMenu(hamburger, nav);
-      }
+      if (e.key === 'Escape') setDrawerOpen(false);
     });
 
     const navbar = document.querySelector('nav.navbar');
-    if (navbar) {
-      const onScroll = () => navbar.classList.toggle('is-scrolled', window.scrollY > 8);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+    const backTop = document.getElementById('af-back-top');
+    const backProg = document.getElementById('af-back-prog');
+    const circ = 138.23;
+
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      if (navbar) navbar.classList.toggle('is-scrolled', y > 8);
+      if (backTop) backTop.classList.toggle('is-visible', y > 320);
+      if (backProg) {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, y / max));
+        backProg.style.strokeDashoffset = String(circ * (1 - pct));
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if (backTop) {
+      backTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: document.body.classList.contains('performance-mode') ? 'auto' : 'smooth' });
+      });
     }
   }
 
