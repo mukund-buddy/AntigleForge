@@ -3041,6 +3041,12 @@ body.performance-mode *::after {
   border: 1px solid rgba(239, 68, 68, 0.55);
 }
 
+.edition-java {
+  color: #BAE6FD;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
 .card-cta {
   display: inline-flex;
   align-items: center;
@@ -3145,6 +3151,12 @@ body.performance-mode *::after {
   color: #FFDAD6;
   background: rgba(198, 40, 40, 0.28);
   border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.pill-java {
+  color: #BAE6FD;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
 }
 
 
