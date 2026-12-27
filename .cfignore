@@ -7,7 +7,9 @@ README.md
 LICENSE
 minify.js
 scripts/
-public/
+tests/
+assets/images/logo.png
+assets/images/presentation/
 dist/
 node_modules/
 *.bak

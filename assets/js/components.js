@@ -10,7 +10,7 @@ const AntigleComponents = (() => {
 
   function getBasePath() {
     const path = window.location.pathname.replace(/\\/g, '/');
-    if (path.includes('/tools/bedrock-world-editor')) return '../../';
+    if (path.includes('/tools/bedrock-world-editor') || path.includes('/tools/bedrock-chunk-repair')) return '../../';
     if (path.includes('/tools/')) return '../';
     return './';
   }

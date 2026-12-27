@@ -2699,7 +2699,16 @@ input[type="range"] {
 .stagger-19,
 .stagger-20,
 .stagger-21,
-.stagger-22 {
+.stagger-22,
+.stagger-23,
+.stagger-24,
+.stagger-25,
+.stagger-26,
+.stagger-27,
+.stagger-28,
+.stagger-29,
+.stagger-30,
+.stagger-31 {
   transition-delay: 0ms;
 }
 

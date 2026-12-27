@@ -134,15 +134,27 @@
 
     // A single archive -> open as a world.
     if (list.length === 1 && /\.(mcworld|mctemplate|zip)$/i.test(list[0].name)) {
-      readFileBytes(list[0]).then(function (b) { openWorldArchive(b, list[0].name); });
+      readFileBytes(list[0]).then(function (b) { openWorldArchive(b, list[0].name); })
+        .catch(function (err) { toast('Could not read file: ' + (err.message || err), 'error'); });
       return;
     }
     // A single NBT-ish file -> standalone NBT editor.
     if (list.length === 1 && isNbtPath(list[0].name)) {
-      readFileBytes(list[0]).then(function (b) { openNbtFile(b, list[0].name); });
+      readFileBytes(list[0]).then(function (b) { openNbtFile(b, list[0].name); })
+        .catch(function (err) { toast('Could not read file: ' + (err.message || err), 'error'); });
       return;
     }
     // Folder / multiple files -> assemble a world.
+    var totalBytes = 0;
+    if (list.length > 20000) {
+      toast('That folder has too many files (limit: 20,000).', 'error');
+      return;
+    }
+    for (var i = 0; i < list.length; i++) totalBytes += list[i].size || 0;
+    if (totalBytes > 512 * 1024 * 1024) {
+      toast('That folder is larger than 512 MB — too big to unpack safely in a browser.', 'error');
+      return;
+    }
     var paths = list.map(function (f) { return { path: f.webkitRelativePath || f.name, file: f }; });
     Promise.all(paths.map(function (p) {
       return readFileBytes(p.file).then(function (b) { return { path: p.path, bytes: b }; });
@@ -160,6 +172,8 @@
         sourceName: 'folder'
       });
       toast('World built from ' + entries.length + ' files.', 'success');
+    }).catch(function (err) {
+      toast('Could not open folder: ' + (err.message || err), 'error');
     });
   }
 
@@ -175,7 +189,10 @@
     $('#landing').classList.add('mc-hidden');
     $('#workspace').classList.remove('mc-hidden');
     $('#mcDirty').classList.add('mc-hidden');
-    window.scrollTo({ top: $('#workspace').offsetTop - 80, behavior: 'smooth' });
+    window.scrollTo({
+      top: $('#workspace').offsetTop - 80,
+      behavior: document.body.classList.contains('performance-mode') ? 'auto' : 'smooth'
+    });
     render();
   }
 
@@ -1668,16 +1685,6 @@
     });
   }
 
-  function initFaq() {
-    $$('.faq-question').forEach(function (q) {
-      q.addEventListener('click', function () {
-        var item = q.closest('.faq-item');
-        if (!item) return;
-        item.classList.toggle('open');
-      });
-    });
-  }
-
   function initShortcuts() {
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -1703,7 +1710,6 @@
     }
     initDropZone();
     initTabs();
-    initFaq();
     initShortcuts();
 
     $('#mcClose').addEventListener('click', closeDoc);
@@ -1729,7 +1735,7 @@
       toast('Sample world loaded — this is a demo level.dat only.', 'success');
     });
 
-    // Deep link: ?open=demo
+    // Deep link: ?demo=1
     if (/[?&]demo=1/.test(location.search)) $('#btnDemo').click();
   }
 

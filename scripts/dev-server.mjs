@@ -26,9 +26,15 @@ const MIME = {
 };
 
 function resolveFile(reqPath) {
-  let clean = decodeURIComponent(reqPath.split("?")[0]).replace(/\/+$/, "") || "/";
-  if (clean.includes("..")) return null;
-  const base = path.join(DIST, clean);
+  let clean;
+  try {
+    clean = decodeURIComponent(reqPath.split("?")[0]).replace(/\/+$/, "") || "/";
+  } catch {
+    return null;
+  }
+  if (clean.includes("\0")) return null;
+  const base = path.resolve(DIST, "." + clean);
+  if (base !== DIST && !base.startsWith(DIST + path.sep)) return null;
   if (fs.existsSync(base)) {
     const st = fs.statSync(base);
     if (st.isFile()) return base;

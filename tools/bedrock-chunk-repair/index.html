@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bedrock Chunk Repair — Fix Corrupted .mcworld Chunks in Browser</title>
+  <meta name="description" content="Scan and repair corrupted Minecraft Bedrock .mcworld chunks directly in your browser. Reset broken, explored-only, or out-of-zone chunks with Safe Zones. Zero uploads.">
+  <meta name="author" content="Mukund">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="canonical" href="https://antigleforge.pages.dev/tools/bedrock-chunk-repair/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AntigleForge">
+  <meta property="og:title" content="Bedrock Chunk Repair — Fix Corrupted .mcworld Chunks">
+  <meta property="og:description" content="Inspect Bedrock LevelDB chunks on a zoomable map, reset broken chunks, protect bases, and download a verified .mcworld — 100% client-side.">
+  <meta property="og:url" content="https://antigleforge.pages.dev/tools/bedrock-chunk-repair/">
+  <meta property="og:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bedrock Chunk Repair — Fix Corrupted .mcworld Chunks">
+  <meta name="twitter:description" content="Scan and reset corrupted Minecraft Bedrock chunks locally in your browser. No uploads.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Bedrock Chunk Repair",
+    "url": "https://antigleforge.pages.dev/tools/bedrock-chunk-repair/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "description": "Client-side Minecraft Bedrock .mcworld chunk scanner and LevelDB repair tool. No uploads, no backend.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "isPartOf": { "@type": "WebSite", "name": "AntigleForge", "url": "https://antigleforge.pages.dev/" }
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/logo-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@300;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@300;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="../../assets/css/theme.css?v=5">
+  <link rel="stylesheet" href="../bedrock-world-editor/assets/css/editor.css?v=1">
+  <link rel="stylesheet" href="./assets/css/repair.css?v=1">
+</head>
+<body>
+  <div class="perf-indicator" id="perfIndicator">
+    <span class="perf-icon" aria-hidden="true">⚡</span>
+    <span class="perf-text">Performance Mode</span>
+  </div>
+
+  <main id="main-content" class="main-content">
+    <section class="tool-page">
+      <div class="container">
+        <div class="back-row">
+          <a href="../../tools.html" class="back-link">‹ Back to all tools</a>
+        </div>
+
+        <div class="tool-header reveal">
+          <div class="tool-badges">
+            <span class="badge badge-bedrock">Bedrock</span>
+            <span class="badge">NO UPLOADS · LOCAL</span>
+            <span class="badge">v1.0</span>
+          </div>
+          <h1 class="tool-title">Bedrock Chunk Repair</h1>
+          <p class="tool-subtitle">
+            Upload a corrupted <strong>.mcworld</strong>, scan its LevelDB chunks read-only on a zoomable map,
+            reset only what you choose, and download a verified new <strong>.mcworld</strong>.
+            Minecraft regenerates reset chunks when you visit them.
+          </p>
+        </div>
+
+        <div class="tool-container">
+          <div class="tool-card-main reveal">
+            <div class="tool-card-header">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+              <h2>Scan &amp; Repair Workspace</h2>
+            </div>
+
+            <div class="sr-only" id="crLiveStatus" role="status" aria-live="polite"></div>
+            <div id="crApp" class="mc-workspace" style="margin-top:0;padding:16px"></div>
+          </div>
+        </div>
+
+        <section class="section" style="padding-left:0;padding-right:0">
+          <div class="section-header reveal">
+            <h2 class="section-title">How Chunk Repair Works</h2>
+            <p class="section-desc">Read-only scan first, verified LevelDB rebuild before download.</p>
+          </div>
+          <div class="guide-step reveal">
+            <strong>1 · Safe Scan (Read-Only)</strong>
+            <p>Unpacks the archive in a Web Worker, reads <code>CURRENT</code>, <code>MANIFEST-*</code>, <code>.ldb</code> SSTables, and <code>.log</code> WriteBatches, validates subchunks, NBT, <code>digp</code>, and <code>actorprefix</code> links, and draws each dimension on a zoomable map.</p>
+          </div>
+          <div class="guide-step reveal">
+            <strong>2 · Pick a Mode &amp; Protect Bases</strong>
+            <p>Start with Mode 1 (confirmed broken chunks only). Only use Mode 2 (explored-only guess) or Mode 3 (Safe Zones) if Mode 1 does not fix the world. Click any chunk to protect it.</p>
+          </div>
+          <div class="guide-step reveal">
+            <strong>3 · Rebuild &amp; Re-Open Check</strong>
+            <p>Removes all records of reset chunks (including <code>digp</code> and unreferenced <code>actorprefix</code> entities), preserves global keys and <code>level.dat</code> byte-for-byte, compacts clean SSTables, packs a new <code>.mcworld</code>, and re-opens it to verify every key before enabling download.</p>
+          </div>
+        </section>
+
+        <section class="faq-section" id="faq">
+          <h2 class="faq-title">Frequently Asked Questions</h2>
+          <div class="faq-block">
+            <div class="faq-item">
+              <button class="faq-question" type="button">
+                <span class="faq-question-text">Does this upload my world to any server?</span>
+                <span class="faq-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="faq-answer">
+                <p>No. Everything runs inside a local Web Worker in your browser tab. Refresh the page and all world data is gone.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button">
+                <span class="faq-question-text">Are lost builds or items recovered?</span>
+                <span class="faq-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="faq-answer">
+                <p>No. Reset chunks are deleted so Minecraft regenerates fresh terrain when you visit them. Builds, farms, chests, mobs, villagers, and pets inside reset chunks are lost.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button">
+                <span class="faq-question-text">Why are player, map, and village keys safe?</span>
+                <span class="faq-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="faq-answer">
+                <p>The key classifier explicitly blocks global prefixes such as <code>~local_player</code>, <code>player_</code>, <code>map_</code>, and <code>village_</code>, and keeps any <code>actorprefix</code> entity still referenced by a surviving chunk's <code>digp</code> entry.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-question" type="button">
+                <span class="faq-question-text">What if Mode 2 marks my base as explored-only?</span>
+                <span class="faq-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="faq-answer">
+                <p>Mode 2 detection is only a guess: simple dirt or wood builds can look natural, and villages can look built. Always inspect the map and click Protect on any chunk you want to keep.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../assets/js/performance.js?v=5"></script>
+  <script src="../../assets/js/main.js?v=5"></script>
+  <script src="../../assets/js/components.js?v=5"></script>
+  <script src="./assets/js/repair-ui.js?v=1"></script>
+</body>
+</html>

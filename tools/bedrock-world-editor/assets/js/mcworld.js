@@ -83,7 +83,6 @@
     var out = new Uint8Array(8 + body.length);
     out.set(level.prefix, 0);
     var dv = new DataView(out.buffer);
-    dv.setInt32(0, new DataView(level.prefix.buffer, level.prefix.byteOffset, 8).getInt32(0, true), true);
     dv.setInt32(4, raw.length, true);
     out.set(body, 8);
     return out;
@@ -92,17 +91,18 @@
   var MAX_ENTRIES = 20000;
   var MAX_TOTAL_BYTES = 512 * 1024 * 1024;
 
-  /** Normalise an archive path: forward slashes, no absolute paths, no '..'. */
+  /** Normalise an archive path and reject path traversal or absolute paths. */
   function safePath(path) {
+    var raw = String(path || '').replace(/\\/g, '/');
+    if (raw.charAt(0) === '/' || /^[a-zA-Z]:/.test(raw) || raw.indexOf('\u0000') !== -1) {
+      throw new Error('Archive contains an unsafe path.');
+    }
     var out = [];
-    String(path)
-      .replace(/\\/g, '/')
-      .split('/')
-      .forEach(function (seg) {
-        if (!seg || seg === '.') return;
-        if (seg === '..') { out.pop(); return; }
-        out.push(seg.replace(/[\u0000-\u001f]/g, ''));
-      });
+    raw.split('/').forEach(function (seg) {
+      if (!seg || seg === '.') return;
+      if (seg === '..') throw new Error('Archive contains a path traversal entry (..).');
+      out.push(seg.replace(/[\u0000-\u001f]/g, ''));
+    });
     return out.join('/');
   }
 
@@ -110,14 +110,40 @@
 
   function unzipAsync(bytes) {
     return new Promise(function (resolve, reject) {
-      fflate.unzip(bytes, function (err, files) {
-        if (err) reject(new Error('Could not read this archive: ' + err.message));
+      var seenEntries = 0;
+      var seenBytes = 0;
+      var limitError = null;
+      var opts = {
+        filter: function (file) {
+          seenEntries += 1;
+          if (seenEntries > MAX_ENTRIES) {
+            limitError = new Error('That archive has too many files (limit: ' + MAX_ENTRIES + ').');
+            return false;
+          }
+          var origSize = Number(file.originalSize) || 0;
+          if (origSize < 0 || origSize > MAX_TOTAL_BYTES || (seenBytes + origSize) > MAX_TOTAL_BYTES) {
+            limitError = new Error('That world is larger than ' + Math.round(MAX_TOTAL_BYTES / 1048576) + ' MB — too big to unpack safely in a browser.');
+            return false;
+          }
+          try {
+            safePath(file.name);
+          } catch (e) {
+            limitError = e;
+            return false;
+          }
+          seenBytes += origSize;
+          return true;
+        }
+      };
+      fflate.unzip(bytes, opts, function (err, files) {
+        if (limitError) reject(limitError);
+        else if (err) reject(new Error('Could not read this archive: ' + err.message));
         else resolve(files);
       });
     });
   }
 
-  function zipAsync(entries, onProgress) {
+  function zipAsync(entries) {
     return new Promise(function (resolve, reject) {
       fflate.zip(entries, { level: 6 }, function (err, data) {
         if (err) reject(err);
@@ -195,7 +221,7 @@
     var clean = String(base)
       .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-')
       .trim()
-      .replace(/^\++/, '')
+      .replace(/^\.+/, '')
       .replace(/\s+/g, ' ');
     return (clean || 'world') + '.mcworld';
   };
@@ -262,6 +288,16 @@
    * Accepts [{ path, bytes }].
    */
   function openFiles(fileList) {
+    if (fileList.length > MAX_ENTRIES) {
+      throw new Error('That folder has too many files (limit: ' + MAX_ENTRIES + ').');
+    }
+    var total = 0;
+    for (var i = 0; i < fileList.length; i++) {
+      total += fileList[i].bytes ? fileList[i].bytes.length : 0;
+      if (total > MAX_TOTAL_BYTES) {
+        throw new Error('That world is larger than ' + Math.round(MAX_TOTAL_BYTES / 1048576) + ' MB — too big to unpack safely in a browser.');
+      }
+    }
     var world = new World('world');
     var common = null;
     fileList.forEach(function (f) {
@@ -310,7 +346,7 @@
         tag(T.LONG, 'RandomSeed', 123456789n),
         tag(T.LONG, 'Time', 6000n),
         tag(T.LONG, 'currentTick', 3000n),
-        tag(T.LONG, 'LastPlayed', BigInt(Date.now())),
+        tag(T.LONG, 'LastPlayed', BigInt(Math.floor(Date.now() / 1000))),
         tag(T.COMPOUND, 'GameRules', [
           tag(T.COMPOUND, 'showcoordinates', [tag(T.STRING, 'Name', 'showcoordinates'), tag(T.STRING, 'Value', 'true')]),
           tag(T.COMPOUND, 'doDaylightCycle', [tag(T.STRING, 'Name', 'doDaylightCycle'), tag(T.STRING, 'Value', 'true')]),

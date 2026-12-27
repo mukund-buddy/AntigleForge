@@ -17,12 +17,17 @@ const EXCLUDE_TOP = new Set([
   "dist",
   "node_modules",
   "scripts",
-  "public",
+  "tests",
   "ROADMAP.md",
   "README.md",
   "LICENSE",
   "minify.js",
 ]);
+
+const EXCLUDE_REL_PREFIX = [
+  "assets/images/logo.png",
+  "assets/images/presentation/",
+];
 
 const EXCLUDE_EXT = new Set([".bak", ".log", ".tmp"]);
 const EXCLUDE_NAMES = new Set([".DS_Store", "Thumbs.db"]);
@@ -35,6 +40,8 @@ function copyFiltered(srcDir, dstDir, depth = 0) {
     if (EXCLUDE_EXT.has(path.extname(ent.name))) continue;
 
     const srcPath = path.join(srcDir, ent.name);
+    const rel = path.relative(ROOT, srcPath).split(path.sep).join("/");
+    if (EXCLUDE_REL_PREFIX.some((p) => rel === p || (p.endsWith("/") && (rel + "/" === p || rel.startsWith(p))))) continue;
     const dstPath = path.join(dstDir, ent.name);
     if (ent.isDirectory()) {
       copyFiltered(srcPath, dstPath, depth + 1);

@@ -84,9 +84,8 @@ const PerformanceMode = (() => {
 
     if (avgFPS < CONFIG.FPS_THRESHOLD && !isPerformanceMode) {
       enablePerformanceMode(true);
-    } else if (avgFPS >= CONFIG.FPS_THRESHOLD + 10 && isPerformanceMode) {
-      disablePerformanceMode(true);
     }
+    // Performance Mode -> Visual Mode is intentionally manual via /mode.
   }
 
   function enablePerformanceMode(save = true) {

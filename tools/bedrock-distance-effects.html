@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate exact IEEE 754 32-bit float precision loss, ULP step size, hitbox rounding, jitter, and Stripe Lands thresholds at any Minecraft Bedrock Edition X/Z coordinate.">
+  <meta name="author" content="The Antigle">
+  <meta name="theme-color" content="#0d0807">
+  <title>Bedrock Float Precision &amp; Distance Effects Calculator - AntigleForge</title>
+  <link rel="canonical" href="https://antigleforge.pages.dev/tools/bedrock-distance-effects">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://antigleforge.pages.dev/tools/bedrock-distance-effects">
+  <meta property="og:title" content="Bedrock Float Precision &amp; Distance Effects Calculator - AntigleForge">
+  <meta property="og:description" content="See the exact 32-bit float step size, player hitbox rounding, and Stripe Lands visual breakdown at any Bedrock Edition coordinate.">
+  <meta property="og:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Oswald:wght@300;600&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Oswald:wght@300;600&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="../assets/css/theme.css?v=5">
+  <link rel="stylesheet" href="../assets/css/tool-panel.css?v=5">
+  <style>
+    .bde-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .bde-field { display: flex; flex-direction: column; gap: 4px; }
+    .bde-field label { font-family: var(--font-ui); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--panel-muted); }
+    .bde-field input {
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--panel-line-strong);
+      background: #fffaf0; color: #1a100b; font-family: var(--font-mono); font-size: 0.92rem;
+    }
+    .bde-slider-row { margin: 10px 0 14px; }
+    .bde-slider-row label { display: flex; justify-content: space-between; font-family: var(--font-ui); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--panel-muted); margin-bottom: 6px; }
+    .bde-slider-row input[type="range"] { width: 100%; accent-color: #a6140e; }
+
+    .bde-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .bde-preset {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--panel-line-strong);
+      background: var(--panel-chip); color: var(--panel-muted); font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .bde-preset:hover { border-color: var(--panel-accent); color: var(--panel-accent); }
+    .bde-preset.active { background: var(--panel-accent); border-color: var(--panel-accent); color: #fff; }
+
+    .bde-tier {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 8px; margin-bottom: 14px;
+      border: 1px solid var(--panel-line-strong); background: var(--panel-chip);
+    }
+    .bde-tier-badge { font-family: var(--font-ui); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .bde-tier.safe { border-left: 5px solid #16a34a; }
+    .bde-tier.safe .bde-tier-badge { color: #166534; }
+    .bde-tier.minor { border-left: 5px solid #ca8a04; }
+    .bde-tier.minor .bde-tier-badge { color: #854d0e; }
+    .bde-tier.major { border-left: 5px solid #ea580c; }
+    .bde-tier.major .bde-tier-badge { color: #9a3412; }
+    .bde-tier.broken { border-left: 5px solid #a6140e; }
+    .bde-tier.broken .bde-tier-badge { color: #a6140e; }
+
+    .bde-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .bde-stat { padding: 11px 12px; border-radius: 8px; background: var(--panel-chip); border: 1px solid var(--panel-line-strong); }
+    .bde-stat .k { font-family: var(--font-ui); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--panel-muted); }
+    .bde-stat .v { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 700; color: var(--panel-text); margin-top: 2px; word-break: break-word; }
+    .bde-stat .s { font-family: var(--font-mono); font-size: 0.72rem; color: var(--panel-muted); margin-top: 2px; }
+
+    .bde-canvas-wrap { border-radius: 10px; overflow: hidden; border: 2px solid rgba(232,179,45,0.45); background: #120b09; margin-bottom: 14px; }
+    #bdeCanvas { display: block; width: 100%; height: 220px; }
+    .bde-hud {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 12px;
+      background: #140c0a; border-top: 1px solid rgba(232,179,45,0.3); color: #fff8eb; font-family: var(--font-mono); font-size: 0.74rem;
+    }
+
+    .bde-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .bde-nether-box {
+      padding: 13px 14px; border-radius: 8px; margin-bottom: 16px;
+      border: 1px solid var(--panel-line-strong); background: var(--panel-chip);
+    }
+    .bde-nether-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .bde-nether-title { font-family: var(--font-ui); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--panel-accent); }
+    .bde-nether-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
+    .bde-nether-meta { margin-top: 8px; font-family: var(--font-mono); font-size: 0.76rem; color: var(--panel-muted); line-height: 1.5; }
+    .bde-table-wrap { overflow-x: auto; }
+    .bde-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.78rem; }
+    .bde-table th, .bde-table td { padding: 8px 10px; border-bottom: 1px solid var(--panel-line); text-align: left; color: var(--panel-text); }
+    .bde-table th { font-family: var(--font-ui); font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--panel-muted); }
+    .bde-table tr.current-tier { background: rgba(232, 179, 45, 0.22); font-weight: 700; }
+    .bde-hint { margin: 8px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--panel-muted); }
+  </style>
+</head>
+<body>
+  <div class="perf-indicator" id="perfIndicator">
+    <span class="perf-icon" aria-hidden="true">⚡</span>
+    <span class="perf-text">Performance Mode</span>
+  </div>
+
+  <main id="main-content" class="main-content">
+    <section class="tool-page">
+      <div class="container">
+        <div class="back-row">
+          <a href="../tools.html" class="back-link">‹ Back to tools</a>
+          <span class="back-hint">100% Client-Side IEEE 754 Math</span>
+        </div>
+
+        <div class="tool-header reveal">
+          <div class="tool-badges"><span class="badge">BEDROCK EDITION · FLOAT32 MATH</span></div>
+          <h1 class="tool-title">Float Precision &amp; Distance Effects</h1>
+          <p class="tool-subtitle">See why Minecraft Bedrock breaks into jitter, disappearing hitboxes, and the Stripe Lands at ±16,777,216 — computed live with real IEEE 754 32-bit float math.</p>
+        </div>
+
+        <div class="tool-container">
+          <div class="tool-card-main reveal stagger-1">
+            <div class="tool-card-header">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 12h18M12 3v18"/><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/>
+              </svg>
+              Coordinate Precision Analyzer
+            </div>
+
+            <div class="bde-controls">
+              <div class="bde-field">
+                <label for="bdeX">Block X</label>
+                <input type="number" id="bdeX" value="1048576" step="1">
+              </div>
+              <div class="bde-field">
+                <label for="bdeZ">Block Z</label>
+                <input type="number" id="bdeZ" value="0" step="1">
+              </div>
+              <div class="bde-field">
+                <label for="bdeY">Test Y (for /tp)</label>
+                <input type="number" id="bdeY" value="100" step="1">
+              </div>
+            </div>
+
+            <div class="bde-slider-row">
+              <label for="bdeSlider"><span>Log-Scale Distance (X)</span><span id="bdeSliderLabel">1,048,576</span></label>
+              <input type="range" id="bdeSlider" min="0" max="25.5" step="0.05" value="20">
+            </div>
+
+            <div class="bde-presets" id="bdePresets">
+              <button type="button" class="bde-preset" data-x="0">Spawn (0)</button>
+              <button type="button" class="bde-preset" data-x="65536">65K (2¹⁶)</button>
+              <button type="button" class="bde-preset" data-x="524288">524K · 1 px</button>
+              <button type="button" class="bde-preset active" data-x="1048576">1.05M · Major</button>
+              <button type="button" class="bde-preset" data-x="2097152">2.10M · ¼ Block</button>
+              <button type="button" class="bde-preset" data-x="4194304">4.19M · ½ Block</button>
+              <button type="button" class="bde-preset" data-x="8388608">8.39M · 1 Block</button>
+              <button type="button" class="bde-preset" data-x="16777216">16.78M · Stripe Lands</button>
+              <button type="button" class="bde-preset" data-x="33554432">33.55M · Slice Lands</button>
+            </div>
+
+            <div id="bdeTierBox" class="bde-tier major">
+              <div>
+                <div class="bde-tier-badge" id="bdeTierTitle">Major Effects</div>
+                <div class="bde-hint" id="bdeTierDesc" style="margin-top:2px;">Entities visibly snap to 1/8-block increments and jitter heavily.</div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--panel-muted);" id="bdeDominantAxis">Max |X, Z| = 1,048,576</span>
+            </div>
+
+            <div class="bde-stats">
+              <div class="bde-stat">
+                <div class="k">Bedrock Float32 Step (ULP)</div>
+                <div class="v" id="bdeUlp">0.125 blocks</div>
+                <div class="s" id="bdeUlpFrac">1/8 block · 2.0 texture px</div>
+              </div>
+              <div class="bde-stat">
+                <div class="k">Player Hitbox Width (0.6m)</div>
+                <div class="v" id="bdeHitbox">0.625 blocks</div>
+                <div class="s" id="bdeHitboxNote">Rounded by float32 endpoints</div>
+              </div>
+              <div class="bde-stat">
+                <div class="k">Next Representable X</div>
+                <div class="v" id="bdeNextX">1,048,576.125</div>
+                <div class="s" id="bdePrevX">Prev: 1,048,575.9375</div>
+              </div>
+              <div class="bde-stat">
+                <div class="k">Java Float64 Step (Compare)</div>
+                <div class="v" id="bdeJavaUlp">1.16e-10 m</div>
+                <div class="s" id="bdeRatio">Bedrock is 1,073,741,824× coarser</div>
+              </div>
+            </div>
+
+            <div class="bde-canvas-wrap">
+              <canvas id="bdeCanvas" width="840" height="220"></canvas>
+              <div class="bde-hud">
+                <span id="bdeHudLeft">Top view: 4-block window around X showing exact float32 snap lines</span>
+                <span id="bdeHudRight">Gold box = snapped 0.6-wide player hitbox</span>
+              </div>
+            </div>
+
+            <div class="bde-actions">
+              <button type="button" class="btn btn-primary" id="bdeCopyTp">Copy /tp command</button>
+              <button type="button" class="btn btn-secondary" id="bdeCopySummary">Copy Report</button>
+            </div>
+
+            <div class="bde-nether-box" id="bdeNetherBox">
+              <div class="bde-nether-head">
+                <span class="bde-nether-title">Overworld ↔ Nether (8:1) Coordinate Counter</span>
+                <button type="button" class="bde-preset" id="bdeCopyNetherTp">Copy Nether /tp</button>
+              </div>
+              <div class="bde-nether-grid">
+                <div class="bde-field">
+                  <label for="bdeNetherX">Nether X (÷ 8)</label>
+                  <input type="number" id="bdeNetherX" value="131072" step="1">
+                </div>
+                <div class="bde-field">
+                  <label for="bdeNetherZ">Nether Z (÷ 8)</label>
+                  <input type="number" id="bdeNetherZ" value="0" step="1">
+                </div>
+                <div class="bde-field">
+                  <button type="button" class="btn btn-secondary" id="bdeJumpNether" style="width:100%;">Analyze Nether Coords</button>
+                </div>
+              </div>
+              <div class="bde-nether-meta" id="bdeNetherMeta">
+                Overworld (1,048,576, 0) ↔ Nether (131,072, 0). Travel 1 block in the Nether = 8 blocks in the Overworld.
+              </div>
+            </div>
+
+            <div class="tool-card-header" style="margin-bottom:8px;">All Powers-of-Two Milestones</div>
+            <div class="bde-table-wrap">
+              <table class="bde-table">
+                <thead>
+                  <tr><th>Coordinate (±X or ±Z)</th><th>Float32 Step (ULP)</th><th>Texture Pixels</th><th>Observed Bedrock Effect</th></tr>
+                </thead>
+                <tbody id="bdeTableBody"></tbody>
+              </table>
+            </div>
+            <p class="bde-hint">
+              Why? IEEE 754 <code>float32</code> only has <strong>24 bits of significand precision</strong> (23 stored + 1 implicit). Every time your coordinate doubles, the gap between representable positions doubles — <code>ULP(x) = 2^(⌊log₂|x|⌋ − 23)</code>. Java Edition uses <code>float64</code> (53 bits), keeping precision sub-atomic even at the ±30,000,000 border.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/performance.js?v=5"></script>
+  <script src="../assets/js/main.js?v=5"></script>
+  <script src="../assets/js/components.js?v=5"></script>
+  <script src="../assets/js/tools/bedrock-distance-effects.js?v=1"></script>
+  <script>
+    AntigleComponents.init([
+      { q: 'Why does Minecraft Bedrock have Stripe Lands at ±16,777,216?', a: 'At <strong>2²⁴ = 16,777,216</strong>, the gap between two consecutive IEEE 754 32-bit floats becomes <strong>2.0 full blocks</strong>. Odd coordinates disappear between float steps, stretching blocks into parallel stripes and gaps.' },
+      { q: 'Why do I fall through blocks around ±8,388,608?', a: 'At <strong>2²³ = 8,388,608</strong>, the float32 step size hits <strong>1.0 full block</strong>. A player hitbox (0.6 blocks wide) can round to zero width or snap cleanly past solid block edges.' },
+      { q: 'Does Java Edition suffer from the same effect?', a: 'No — Java Edition stores entity coordinates as <strong>64-bit doubles</strong> (53 bits of significand precision). Even at ±30,000,000, Java step size is under 4 nanometers.' },
+      { q: 'Does negative X or Z behave identically?', a: 'Yes. IEEE 754 float32 is symmetric around zero, so <code>-16,777,216</code> has the exact same step size (ULP = 2.0) as <code>+16,777,216</code>.' },
+      { q: 'Is the exact /tp command safe in a survival world?', a: 'No! Always test high coordinates in a <strong>throwaway creative world</strong> — far past 1,048,576 you can get stuck falling or crash low-memory devices.' }
+    ]);
+  </script>
+</body>
+</html>
