@@ -108,6 +108,7 @@
           <a href="../tools.html" class="back-link">‹ Back to tools</a>
         </div>
         <div class="tool-header reveal">
+          <img class="tool-hero-logo" src="../assets/images/tools/item-lore-formatter-logo.webp" alt="" width="64" height="64" decoding="async">
                     <div class="tool-badges"><span class="badge">MINECRAFT TOOL · FREE</span></div>
 <h1 class="tool-title">Item Lore Formatter</h1>
           <p class="tool-subtitle">Format Minecraft item lore with colors and generate /give commands for Bedrock and Java Edition.</p>
@@ -117,9 +118,7 @@
           <!-- Editor -->
           <div class="tool-card-main reveal stagger-1">
             <div class="tool-card-header">
-              <svg width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-              </svg>
+              <img class="tool-card-header-logo" src="../assets/images/tools/item-lore-formatter-logo.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
               Lore Editor
             </div>
 
@@ -307,7 +306,8 @@
           continue;
         }
         var ch = str[i];
-        if (ch === '<') ch = '&lt;';
+        if (ch === '&') ch = '&amp;';
+        else if (ch === '<') ch = '&lt;';
         else if (ch === '>') ch = '&gt;';
         result += '<span style="color:' + color + ';">' + ch + '</span>';
         i++;
@@ -316,7 +316,7 @@
     }
 
     function escHtml(s) {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     copyBtn.addEventListener('click', function() {

@@ -148,6 +148,7 @@
           <a href="../tools.html" class="back-link">‹ Back to tools</a>
         </div>
         <div class="tool-header reveal">
+          <img class="tool-hero-logo" src="../assets/images/tools/motd-generator-logo.webp" alt="" width="64" height="64" decoding="async">
                     <div class="tool-badges"><span class="badge">MINECRAFT TOOL · FREE</span></div>
 <h1 class="tool-title">MOTD Generator</h1>
           <p class="tool-subtitle">Generate Minecraft server MOTD (Message of the Day) with colors and formatting.</p>
@@ -157,9 +158,7 @@
           <!-- Editor -->
           <div class="tool-card-main reveal stagger-1">
             <div class="tool-card-header">
-              <svg width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              </svg>
+              <img class="tool-card-header-logo" src="../assets/images/tools/motd-generator-logo.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
               MOTD Editor
             </div>
 
@@ -353,7 +352,8 @@
           if (c === 'r') { color = '#fff'; bold = false; italic = false; underline = false; strike = false; i += 2; continue; }
         }
         var ch = str[i];
-        if (ch === '<') ch = '&lt;';
+        if (ch === '&') ch = '&amp;';
+        else if (ch === '<') ch = '&lt;';
         else if (ch === '>') ch = '&gt;';
         var style = 'color:' + color + ';';
         if (bold) style += 'font-weight:bold;';

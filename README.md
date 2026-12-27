@@ -96,7 +96,7 @@ AntigleForge consolidates **31 specialized Minecraft calculators, generators, co
 | **Binary Parsing & Compression** | `DataView`, `BigInt64`, `DecompressionStream` / `CompressionStream` | Client-side Little-Endian & Big-Endian NBT parsing/serialization and GZip/Zlib decompression for `.dat`, `.old_dat`, `.mcstructure`, and `.litematic` |
 | **3D Graphics Engine** | Three.js (`v0.160.0` ES Module + `OrbitControls`) | Hardware-accelerated 3D voxel preview and PNG snapshot export in `tools/shape-generator.html` |
 | **Backend & Database** | **None (100% Serverless Client-Side)** | Zero server costs, zero cold starts, and complete user data privacy (all processing runs in browser memory) |
-| **Build & Hosting** | Node.js (`minify.js`) + Cloudflare Pages (`_headers`) | Optional zero-dependency JS/CSS minifier and global edge CDN delivery with HTTP security headers |
+| **Build & Hosting** | Node.js (`scripts/cf-dist.mjs`) + Cloudflare Pages (`_headers`) | Clean static `dist/` packaging and global edge CDN delivery with HTTP security headers |
 
 ---
 
@@ -142,17 +142,9 @@ npx serve . -l 8080
 ```
 Open [**http://localhost:8080**](http://localhost:8080) in your browser.
 
-### Step 5: Optional Production Minification
-To generate minified CSS and JS bundles inside `./min/`:
+### Step 5: Build Clean `dist/` for Cloudflare Pages
 ```bash
-# Generate minified assets and view compression stats
-node minify.js
-
-# Apply minified paths to HTML files (creates .bak backups)
-node minify.js --apply
-
-# Restore original unminified paths
-node minify.js --restore
+node scripts/cf-dist.mjs
 ```
 
 ---
@@ -161,7 +153,7 @@ node minify.js --restore
 
 ```text
 AntigleForge/
-├── index.html                          # Homepage (Hero, 7 Featured Cards, 27-Tool Quick Directory, JSON-LD)
+├── index.html                          # Homepage (Hero, 15 Featured Cards, 31-Tool Quick Directory, JSON-LD)
 ├── tools.html                          # Searchable & filterable catalog of all 31 Minecraft tools
 ├── mode.html                           # Visual Mode vs. Performance Mode switcher
 ├── about.html                          # Project mission, creator credits & Mojang disclaimer
@@ -170,7 +162,6 @@ AntigleForge/
 ├── _headers                            # Cloudflare Pages HTTP security (CSP, HSTS) & immutable cache rules
 ├── robots.txt                          # Crawler directives pointing to sitemap.xml
 ├── sitemap.xml                         # Complete XML sitemap covering all 37 canonical routes
-├── minify.js                           # Zero-dependency Node.js CSS/JS minifier utility
 ├── ROADMAP.md                          # Product direction, research criteria & engineering guardrails
 ├── LICENSE                             # MIT License
 ├── assets/
@@ -181,6 +172,7 @@ AntigleForge/
 │   │   ├── logo-mark.svg               # Pixel-art AntigleForge emblem
 │   │   ├── logo.png                    # Open Graph / social preview emblem
 │   │   ├── blocks/                     # 33 Minecraft block textures for 3D voxel previews
+│   │   ├── tools/                      # 31 custom WebP tool logos
 │   │   └── presentation/               # High-resolution UI screenshots for documentation
 │   │       ├── hero-preview.png
 │   │       ├── tools-directory.png

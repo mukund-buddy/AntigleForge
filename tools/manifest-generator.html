@@ -168,6 +168,7 @@
           <a href="../tools.html" class="back-link">‹ Back to tools</a>
         </div>
         <div class="tool-header reveal">
+          <img class="tool-hero-logo" src="../assets/images/tools/manifest-generator-logo.webp" alt="" width="64" height="64" decoding="async">
           <div class="tool-badges">
             <span class="badge badge-bedrock">Bedrock</span>
           </div>
@@ -180,7 +181,7 @@
           <!-- Form -->
           <div class="tool-card-main reveal stagger-1">
             <div class="tool-card-header">
-              <svg width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <img class="tool-card-header-logo" src="../assets/images/tools/manifest-generator-logo.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
               Pack Details
             </div>
 
@@ -385,10 +386,7 @@
     var packUuid = '', moduleUuid = '';
 
     function genUuid() {
-      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-        var r = Math.random() * 16 | 0;
-        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-      });
+      return AntigleForge.generateUUID();
     }
 
     function getVersion(rowId) {

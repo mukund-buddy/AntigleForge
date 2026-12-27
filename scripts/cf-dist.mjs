@@ -19,9 +19,9 @@ const EXCLUDE_TOP = new Set([
   "scripts",
   "tests",
   "ROADMAP.md",
+  "short-detail.md",
   "README.md",
   "LICENSE",
-  "minify.js",
 ]);
 
 const EXCLUDE_REL_PREFIX = [

@@ -97,6 +97,7 @@
                 <a href="../tools.html" class="back-link">‹ Back to tools</a>
             </div>
             <div class="tool-header reveal">
+          <img class="tool-hero-logo" src="../assets/images/tools/building-material-calculator-logo.webp" alt="" width="64" height="64" decoding="async">
                 <div class="tool-badges"><span class="badge">MINECRAFT TOOL · FREE</span></div>
                     <h1 class="tool-title">Building Material Calculator</h1>
                 <p class="tool-subtitle">Upload your structure file or calculate materials for any shape.</p>
@@ -112,7 +113,7 @@
                 <div class="tool-card-main">
                     <div class="tool-card-header">
                         <div class="tool-icon" aria-hidden="true">
-                            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 18L12 14L16 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 18.5V19.5C4 20.3 4.7 21 5.5 21H18.5C19.3 21 20 20.3 20 19.5V18.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                            <img class="tool-card-header-logo" src="../assets/images/tools/building-material-calculator-logo.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
                         </div>
                         <h2>Upload Structure File</h2>
                     </div>
@@ -328,6 +329,15 @@
     };
 
     /* Block name to friendly name */
+    function escHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function blockDisplayName(id) {
         return id.replace('minecraft:', '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     }
@@ -473,7 +483,7 @@
         /* Block count grid */
         let gridHtml = '';
         for(const [name, count] of sorted) {
-            const display = blockDisplayName(name);
+            const display = escHtml(blockDisplayName(name));
             const pct = ((count / totalBlocks) * 100).toFixed(1);
             gridHtml += `<div class="block-count-item"><div class="bname">${display}</div><div class="bcount">${count.toLocaleString()} <span style="font-size:11px;color:var(--text-muted)">(${pct}%)</span></div></div>`;
         }
@@ -482,7 +492,7 @@
         /* Material table with accurate conversions */
         let tableHtml = '';
         for(const [name, count] of sorted) {
-            const display = blockDisplayName(name);
+            const display = escHtml(blockDisplayName(name));
             const conv = getBlockConversion(name);
             const stacks = Math.ceil(count / 64);
             const shulkers = Math.ceil(count / 1728);
@@ -494,8 +504,8 @@
                 <td>${shulkers} shulkers</td>
             </tr>
             <tr>
-                <td style="padding-left:24px;color:var(--text-muted);font-size:12px" colspan="2">${conv.source}</td>
-                <td colspan="2" style="color:var(--text-muted);font-size:12px">${conv.method}${conv.ratio > 1 ? ` (${sourceAmount.toLocaleString()} needed for ${count} blocks)` : ''}</td>
+                <td style="padding-left:24px;color:var(--text-muted);font-size:12px" colspan="2">${escHtml(conv.source)}</td>
+                <td colspan="2" style="color:var(--text-muted);font-size:12px">${escHtml(conv.method)}${conv.ratio > 1 ? ` (${sourceAmount.toLocaleString()} needed for ${count} blocks)` : ''}</td>
             </tr>`;
         }
         document.getElementById('materialBody').innerHTML = tableHtml;
@@ -676,10 +686,10 @@
 
         /* Only show relevant conversions */
         const conv = getBlockConversion(currentBlockName);
-        const blockDisplay = blockDisplayName(currentBlockName);
+        const blockDisplay = escHtml(blockDisplayName(currentBlockName));
         const sourceAmount = Math.ceil(withBuffer * conv.ratio);
-        let matHtml = `<tr><td>${blockDisplay}</td><td>${withBuffer.toLocaleString()}</td><td>${conv.method}</td></tr>`;
-        matHtml += `<tr><td style="padding-left:24px;color:var(--text-muted);font-size:12px" colspan="2">Source: ${conv.source}</td><td style="color:var(--text-muted);font-size:12px">${conv.ratio > 1 ? `Need ${sourceAmount.toLocaleString()} raw materials` : '1:1 ratio'}</td></tr>`;
+        let matHtml = `<tr><td>${blockDisplay}</td><td>${withBuffer.toLocaleString()}</td><td>${escHtml(conv.method)}</td></tr>`;
+        matHtml += `<tr><td style="padding-left:24px;color:var(--text-muted);font-size:12px" colspan="2">Source: ${escHtml(conv.source)}</td><td style="color:var(--text-muted);font-size:12px">${conv.ratio > 1 ? `Need ${sourceAmount.toLocaleString()} raw materials` : '1:1 ratio'}</td></tr>`;
         if(ox > 0) matHtml += `<tr><td style="color:var(--text-muted)">Openings subtracted</td><td style="color:var(--text-muted)">-${ox}</td><td style="color:var(--text-muted)">Doors, windows</td></tr>`;
         if(ex > 0) matHtml += `<tr><td style="color:var(--text-muted)">Already have</td><td style="color:var(--text-muted)">-${ex}</td><td style="color:var(--text-muted)">In inventory</td></tr>`;
         if(buf > 0) matHtml += `<tr><td style="color:var(--text-muted)">Safety buffer</td><td style="color:var(--text-muted)">+${buf}%</td><td style="color:var(--text-muted)">+${Math.ceil(needed*buf/100)} extra</td></tr>`;

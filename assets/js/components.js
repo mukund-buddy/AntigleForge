@@ -72,7 +72,6 @@ const AntigleComponents = (() => {
           <li><a href="${base}tools.html" class="nav-link${navActive(page, 'tools')}">Tools</a></li>
           <li><a href="${base}mode.html" class="nav-link${navActive(page, 'mode')}">Mode</a></li>
           <li><a href="${base}about.html" class="nav-link${navActive(page, 'about')}">About</a></li>
-          <li><a href="https://not-gaming-playz.pages.dev/" target="_blank" rel="noopener noreferrer" class="nav-link">The Antigle ↗</a></li>
         </ul>
 
         <div class="navbar-actions">
@@ -109,17 +108,6 @@ const AntigleComponents = (() => {
         <a href="${base}tools.html" class="af-drawer__link${page === 'tools' || page === 'tool-detail' ? ' is-active' : ''}"><span>All Tools</span><span class="af-drawer__badge">26.70</span></a>
         <a href="${base}mode.html" class="af-drawer__link${page === 'mode' ? ' is-active' : ''}"><span>Visual / Performance Mode</span></a>
         <a href="${base}about.html" class="af-drawer__link${page === 'about' ? ' is-active' : ''}"><span>About</span></a>
-      </div>
-
-      <div class="af-drawer__group">
-        <div class="af-drawer__label">Ecosystem (Main Site)</div>
-        <a href="https://not-gaming-playz.pages.dev" target="_blank" rel="noopener noreferrer" class="af-drawer__link">
-          <div>
-            <span>The Antigle (Not Gaming Playz)</span>
-            <small style="display:block">Texture Packs, Guides &amp; HoloPack</small>
-          </div>
-          <span>↗</span>
-        </a>
       </div>
 
       <div class="af-drawer__group">
@@ -373,6 +361,7 @@ const AntigleComponents = (() => {
     const drawer = document.getElementById('af-drawer');
     const hamburger = document.getElementById('hamburger');
     if (!drawer) return;
+    const wasOpen = drawer.classList.contains('is-open');
     drawer.classList.toggle('is-open', open);
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     if (hamburger) {
@@ -380,6 +369,12 @@ const AntigleComponents = (() => {
       hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      const closeBtn = document.getElementById('af-drawer-close');
+      if (closeBtn) closeBtn.focus();
+    } else if (wasOpen && hamburger) {
+      hamburger.focus();
+    }
   }
 
   function setupHeader() {

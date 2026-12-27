@@ -48,6 +48,7 @@
           <a href="../tools.html" class="back-link">‹ Back to tools</a>
         </div>
         <div class="tool-header reveal">
+          <img class="tool-hero-logo" src="../assets/images/tools/uuid-generator-logo.webp" alt="" width="64" height="64" decoding="async">
                     <div class="tool-badges"><span class="badge">MINECRAFT TOOL · FREE</span></div>
 <h1 class="tool-title">UUID Generator</h1>
           <p class="tool-subtitle">Generate random UUID v4 identifiers for Minecraft resource packs, manifests, and plugins.</p>
@@ -57,10 +58,7 @@
           <!-- Main Tool Card -->
           <div class="tool-card-main reveal stagger-1">
             <div class="tool-card-header">
-              <svg width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                <path d="M7 7h.01M7 12h.01M7 17h.01M12 7h.01M12 12h.01M12 17h.01M17 7h.01M17 12h.01M17 17h.01"/>
-              </svg>
+              <img class="tool-card-header-logo" src="../assets/images/tools/uuid-generator-logo.webp" alt="" width="22" height="22" loading="lazy" decoding="async">
               UUID v4 Generator
             </div>
             
@@ -125,19 +123,7 @@
     let history = [];
 
     function generateUUID() {
-      if (window.crypto && crypto.randomUUID) {
-        return crypto.randomUUID();
-      }
-      if (window.crypto && crypto.getRandomValues) {
-        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-          const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15;
-          return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-        });
-      }
-      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-        const r = Math.random() * 16 | 0;
-        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-      });
+      return AntigleForge.generateUUID();
     }
 
     function generate() {
