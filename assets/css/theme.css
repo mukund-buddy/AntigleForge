@@ -734,7 +734,7 @@ button {
 .tool-card {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: start;
   gap: 14px;
   padding: 22px;
@@ -2164,7 +2164,7 @@ input[type="range"] {
    ------------------------------------------------------------ */
 
 .faq-section {
-  max-width: 760px;
+  max-width: 560px;
   margin: 0 auto;
 }
 
@@ -2349,7 +2349,7 @@ input[type="range"] {
 }
 
 .footer-list-social {
-  gap: 10px;
+  gap: 8px;
   justify-items: start;
 }
 
@@ -2357,17 +2357,19 @@ input[type="range"] {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  padding: 2px 0;
   color: var(--gold-dim);
-  border: 1px solid var(--gold-line);
-  border-radius: 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1.3;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
   text-transform: uppercase;
-  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+  text-decoration: none;
+  transition: color 120ms ease;
 }
 
 .footer-social-link svg {
@@ -2377,8 +2379,7 @@ input[type="range"] {
 
 .footer-social-link:hover {
   color: var(--gold);
-  border-color: var(--gold);
-  background: rgba(232, 179, 45, 0.08);
+  background: transparent;
 }
 
 .footer-dot {
@@ -3102,8 +3103,20 @@ body.performance-mode *::after {
 
 .tools-directory-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .tools-directory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .tools-directory-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .directory-pill {
@@ -3112,7 +3125,7 @@ body.performance-mode *::after {
   justify-content: space-between;
   gap: 8px;
   min-height: 40px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   color: #F5ECD9;
   background: #1C1210;
   border: 1px solid #4A3A2C;
@@ -3134,9 +3147,9 @@ body.performance-mode *::after {
 }
 
 .directory-pill-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .directory-pill-badge {
@@ -3512,8 +3525,27 @@ button[onclick*="copy"] svg {
 .forge-hero__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 22px;
+}
+
+.forge-hero__actions .btn {
+  padding: 10px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ecosystem-inline-link {
+  color: var(--red-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ecosystem-inline-link:hover,
+.ecosystem-inline-link:focus-visible {
+  color: #f87171;
+  text-decoration: underline;
 }
 
 .forge-hero__stats {

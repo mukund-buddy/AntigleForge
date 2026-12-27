@@ -72,6 +72,7 @@ const AntigleComponents = (() => {
           <li><a href="${base}tools.html" class="nav-link${navActive(page, 'tools')}">Tools</a></li>
           <li><a href="${base}mode.html" class="nav-link${navActive(page, 'mode')}">Mode</a></li>
           <li><a href="${base}about.html" class="nav-link${navActive(page, 'about')}">About</a></li>
+          <li><a href="https://not-gaming-playz.pages.dev/" target="_blank" rel="noopener noreferrer" class="nav-link">The Antigle ↗</a></li>
         </ul>
 
         <div class="navbar-actions">
