@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AntigleForge Terms of Use - free client-side Minecraft tools provided as-is.">
+  <meta name="description" content="AntigleForge Terms of Use — free client-side Minecraft tools provided as-is, mandatory world backup warnings, GPLv3 license notice, limitation of liability, and Mojang non-affiliation disclaimer.">
   <meta name="author" content="Mukund">
   <meta name="theme-color" content="#0d0807">
-  <title>Terms of Use - AntigleForge</title>
+  <title>Terms of Use — AntigleForge</title>
   <link rel="canonical" href="https://antigleforge.pages.dev/terms">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://antigleforge.pages.dev/terms">
-  <meta property="og:title" content="Terms of Use - AntigleForge">
-  <meta property="og:description" content="Free client-side Minecraft tools provided as-is.">
+  <meta property="og:title" content="Terms of Use — AntigleForge">
+  <meta property="og:description" content="Terms of Use for AntigleForge: free browser-based Minecraft tools, backup responsibilities, GPLv3 terms, warranties, and Mojang disclaimer.">
   <meta property="og:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
@@ -35,40 +35,64 @@
         <div class="tool-header">
           <div class="tool-badges"><span class="badge">LEGAL</span></div>
           <h1 class="tool-title">Terms of Use</h1>
-          <p class="tool-subtitle">Use AntigleForge freely. Here is what that means for both of us.</p>
+          <p class="tool-subtitle">Conditions governing your use of AntigleForge's 31 free client-side Minecraft tools, including backup responsibilities and license terms.</p>
         </div>
 
         <div class="tool-container">
           <div class="tool-card-main reveal prose">
-            <p><em>Last updated: 16 December 2026</em></p>
+            <p><em>Effective date &amp; last updated: 27 December 2026</em></p>
+            <p><strong>Important Notice:</strong> By accessing or using <strong>AntigleForge</strong> (<a href="https://antigleforge.pages.dev/">antigleforge.pages.dev</a>), you agree to these Terms of Use and our <a href="./privacy.html">Privacy Policy</a>. If you do not agree, please do not use this website. Always back up your Minecraft worlds before editing or replacing save files.</p>
 
-            <h2>Using this site</h2>
-            <p>AntigleForge is free to use. By using it you agree to these terms. If you do not agree, please stop using the site.</p>
+            <h2>1. Acceptance &amp; Eligibility</h2>
+            <p>AntigleForge is provided free of charge for personal and community use. If you are below the age of majority in your country or region, you should use the site only with the review and permission of a parent or legal guardian.</p>
 
-            <h2>No warranty &amp; World Backup Warning</h2>
-            <p>All tools and utilities are provided "as is", without warranty of any kind. Generated commands, JSON files, manifests, loot tables, structure files, and modified <code>.mcworld</code> or NBT saves can affect game behavior. <strong>Always keep a backup copy of your worlds and files before importing or overwriting them in Minecraft.</strong></p>
-
-            <h2>Your content</h2>
-            <p>You keep all rights to what you create with these tools. We do not receive, store or claim ownership of your coordinates, code, JSON or generated files.</p>
-
-            <h2>Acceptable use</h2>
+            <h2>2. Mandatory World Backups &amp; High-Risk File Tools</h2>
+            <p>Several tools — including <strong>Bedrock Chunk Repair</strong>, <strong>Bedrock World Editor</strong>, and <strong>NBT Editor</strong> — inspect and modify binary save formats (such as <code>.mcworld</code>, LevelDB databases, <code>level.dat</code>, <code>.mcstructure</code>, and <code>.litematic</code>). Modifying game saves, resetting chunks, deleting entities/records, or applying generated commands, manifests, or loot tables carries inherent risks, including:</p>
             <ul>
-              <li>Do not use the site to break the terms of service of Minecraft servers or servers you play on.</li>
-              <li>Do not attempt to inject malicious content into shared links or into the site itself.</li>
-              <li>Do not present AntigleForge tools as your own paid product.</li>
+              <li>Permanent loss of builds, items, chests, farms, mobs, villagers, pets, or player progress;</li>
+              <li>Unintended terrain seams or biome mismatches when Minecraft regenerates deleted chunks in newer versions;</li>
+              <li>Corrupted worlds or failed imports due to game updates, third-party add-ons, or underlying LevelDB damage.</li>
+            </ul>
+            <p>Where a tool offers heuristic detection (for example, classifying chunks as "likely built", "likely explored only", or "suspected hole"), those labels are <strong>automated best-effort estimates only</strong> and are not guaranteed to be accurate. <strong>You are solely responsible for creating and verifying an independent backup copy of your original world before running any repair, export, or import.</strong></p>
+
+            <h2>3. Open-Source License (GPLv3) &amp; Brand Rights</h2>
+            <p>The AntigleForge website source code is released under the <strong>GNU General Public License v3.0 (GPLv3)</strong> (see the repository <code>LICENSE</code> file on <a href="https://github.com/mukund-buddy/AntigleForge" target="_blank" rel="noopener noreferrer">GitHub</a>). You may copy, modify, and redistribute the GPLv3-licensed source code strictly in accordance with GPLv3 terms, including keeping license notices and providing corresponding source code.</p>
+            <p>Third-party libraries remain under their own licenses (including <code>fflate</code> under MIT and <code>three@0.160.0</code> under MIT). However, the <strong>"AntigleForge"</strong> name, logos, custom branding, and visual identity are not granted for impersonation or passing off: you must not present a modified fork, clone, or third-party site as the official AntigleForge service.</p>
+
+            <h2>4. Your Inputs &amp; Generated Content</h2>
+            <p>You retain all rights to the worlds, files, coordinates, text, builds, add-on manifests, recipes, loot tables, and outputs that you process or generate locally using AntigleForge. Because processing happens inside your browser, we do not receive, store, or claim ownership over your content.</p>
+
+            <h2>5. Acceptable Use</h2>
+            <p>You agree not to:</p>
+            <ul>
+              <li>Use AntigleForge for any unlawful purpose or to violate the terms of service or rules of any Minecraft server, Realm, or platform;</li>
+              <li>Probe, disrupt, attack, overload, or bypass security controls on the site or its hosting infrastructure;</li>
+              <li>Impersonate AntigleForge, The Antigle, Mukund, Mojang Studios, or Microsoft, or use the site to distribute malicious files or phishing links;</li>
+              <li>Conduct automated scraping or abuse that degrades site availability for other users.</li>
             </ul>
 
-            <h2>Availability</h2>
-            <p>The site is maintained on a best-effort basis. Tools may change, be improved or be removed without notice, and there is no guarantee of uninterrupted availability.</p>
+            <h2>6. Disclaimer of Warranties ("AS IS")</h2>
+            <p>To the maximum extent permitted by applicable law, AntigleForge and all tools, outputs, and documentation are provided <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong>, without warranties of any kind — express, implied, or statutory — including implied warranties of merchantability, fitness for a particular purpose, accuracy, completeness, uninterrupted availability, non-infringement, or compatibility with past, current, or future versions of Minecraft.</p>
 
-            <h2>Not affiliated with Mojang</h2>
-            <p>AntigleForge is an unofficial fan project and is not approved by, associated with or endorsed by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB.</p>
+            <h2>7. Limitation of Liability</h2>
+            <p>To the maximum extent permitted by applicable law, the operator and contributors of AntigleForge shall not be liable for any direct, indirect, incidental, special, consequential, exemplary, or punitive damages — including loss of Minecraft worlds, saves, builds, items, data, server access, goodwill, or profits — arising out of or relating to your use of or inability to use AntigleForge or any generated/modified file, even if advised of the possibility of such damages. Nothing in these Terms excludes liability that cannot legally be limited under mandatory consumer-protection laws in your jurisdiction.</p>
 
-            <h2>Sister Website &amp; External Links</h2>
-            <p>AntigleForge works alongside our sister website <a href="https://not-gaming-playz.pages.dev/" target="_blank" rel="noopener noreferrer">The Antigle (not-gaming-playz.pages.dev)</a>. Links to YouTube, Instagram, GitHub, and external resources are provided for convenience. We are not responsible for third-party sites outside AntigleForge and The Antigle.</p>
+            <h2>8. Indemnification</h2>
+            <p>To the extent permitted by applicable law, you agree to indemnify and hold harmless the operator of AntigleForge from claims, losses, or liabilities arising out of your misuse of the site, violation of these Terms, or infringement of third-party rights.</p>
 
-            <h2>Contact</h2>
-            <p>Questions about these terms can be sent through <a href="https://youtube.com/@notgamingplayz" target="_blank" rel="noopener noreferrer">YouTube (@notgamingplayz)</a>, <a href="https://www.instagram.com/antigle_official/" target="_blank" rel="noopener noreferrer">Instagram (@antigle_official)</a>, or <a href="https://github.com/mukund-buddy" target="_blank" rel="noopener noreferrer">GitHub</a>. Read our <a href="./privacy.html">Privacy Policy</a> and <a href="./about.html#disclaimer">Mojang Disclaimer</a>.</p>
+            <h2>9. Sister Website &amp; External Links</h2>
+            <p>AntigleForge operates alongside our sister site <a href="https://not-gaming-playz.pages.dev/" target="_blank" rel="noopener noreferrer">The Antigle (not-gaming-playz.pages.dev)</a>, which maintains its own <a href="https://not-gaming-playz.pages.dev/terms/" target="_blank" rel="noopener noreferrer">Terms of Use</a> (including third-party pack showcase and removal policies). External links to YouTube, Instagram, GitHub, and third-party websites are provided solely for convenience; we do not control or assume responsibility for external sites.</p>
+
+            <h2>10. Not Affiliated with Mojang or Microsoft</h2>
+            <p><strong>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</strong> See our full <a href="./about.html#disclaimer">Mojang Disclaimer &amp; Notices</a> for trademark and compatibility details.</p>
+
+            <h2>11. Changes, Availability, Severability &amp; Governing Law</h2>
+            <p>AntigleForge is maintained on a best-effort basis. Tools or features may be updated, paused, or removed at any time without prior notice, and these Terms may be revised by updating the effective date above. Continued use after changes constitutes acceptance. If any provision of these Terms is held unenforceable, the remaining provisions remain in full force and effect. Failure to enforce any provision is not a waiver.</p>
+            <p>These Terms are governed by the laws of <strong>India</strong>, without regard to conflict-of-law rules, except to the extent mandatory laws of your country of residence apply and cannot be waived by agreement.</p>
+
+            <h2>12. Contact &amp; Legal Inquiries</h2>
+            <p>Questions about these Terms or reports of issues may be sent via <a href="https://youtube.com/@notgamingplayz" target="_blank" rel="noopener noreferrer">YouTube (@notgamingplayz)</a>, <a href="https://www.instagram.com/antigle_official/" target="_blank" rel="noopener noreferrer">Instagram (@antigle_official)</a>, or <a href="https://github.com/mukund-buddy/AntigleForge" target="_blank" rel="noopener noreferrer">GitHub (AntigleForge)</a>.</p>
+            <p><em>Related legal documents:</em> <a href="./privacy.html">Privacy Policy</a> · <a href="./about.html#disclaimer">Mojang Disclaimer &amp; Notices</a> · <a href="https://not-gaming-playz.pages.dev/terms/" target="_blank" rel="noopener noreferrer">The Antigle Terms of Use ↗</a></p>
           </div>
         </div>
       </div>

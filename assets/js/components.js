@@ -111,7 +111,7 @@ const AntigleComponents = (() => {
       </div>
 
       <div class="af-drawer__group">
-        <div class="af-drawer__label">Legal &amp; Lawful Info</div>
+        <div class="af-drawer__label">Legal</div>
         <a href="${base}privacy.html" class="af-drawer__link${page === 'privacy' ? ' is-active' : ''}"><span>Privacy Policy</span><small>Zero tracking</small></a>
         <a href="${base}terms.html" class="af-drawer__link${page === 'terms' ? ' is-active' : ''}"><span>Terms of Use</span></a>
         <a href="${base}about.html#disclaimer" class="af-drawer__link"><span>Mojang Disclaimer</span></a>

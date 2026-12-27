@@ -10,7 +10,6 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://antigleforge.pages.dev/">
 
-  <!-- Open Graph / Social Meta -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AntigleForge">
   <meta property="og:url" content="https://antigleforge.pages.dev/">
@@ -19,25 +18,20 @@
   <meta property="og:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
   <meta property="og:image:alt" content="AntigleForge — 31 Free Minecraft Bedrock and Java Utilities">
 
-  <!-- Twitter Card Meta -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AntigleForge — 31 Free Minecraft Bedrock &amp; Java Tools">
   <meta name="twitter:description" content="31 free and private Minecraft tools for Bedrock &amp; Java: chunk repair, world editor, slime chunk &amp; treasure finder, NBT editor, calculators and generators.">
   <meta name="twitter:image" content="https://antigleforge.pages.dev/assets/images/og-image.png">
 
-  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="./assets/images/logo-mark.svg">
-
-  <!-- Preconnect & Font Preloading -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Oswald:wght@300;600&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Oswald:wght@300;600&amp;family=Courier+Prime:wght@400;700&amp;display=swap" rel="stylesheet"></noscript>
 
-  <!-- Main Theme Stylesheet -->
   <link rel="stylesheet" href="./assets/css/theme.css?v=5">
+  <link rel="stylesheet" href="./assets/css/home.css?v=1">
 
-  <!-- JSON-LD Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -57,11 +51,7 @@
         "url": "https://antigleforge.pages.dev/",
         "applicationCategory": "GameApplication",
         "operatingSystem": "Any (Web Browser)",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "description": "Suite of 31 client-side Minecraft Java and Bedrock Edition utilities including Bedrock Chunk Repair, Bedrock World Editor (.mcworld), NBT Editor (.dat, .mcstructure, .litematic), Building Material Calculator, TNT Calculator, Command Generator, Effect Builder, and 3D Shape Generator."
       },
       {
@@ -71,34 +61,22 @@
           {
             "@type": "Question",
             "name": "Are these tools free?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Every AntigleForge tool is free to use with no account, signup, or payment required."
-            }
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every AntigleForge tool is free to use with no account, signup, or payment required." }
           },
           {
             "@type": "Question",
             "name": "Do you upload my files?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Files and inputs are processed locally in your browser. Nothing is uploaded to a server."
-            }
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Files and inputs are processed locally in your browser. Nothing is uploaded to a server." }
           },
           {
             "@type": "Question",
             "name": "Does it work on mobile?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. The layout, mobile drawer navigation, and tools work smoothly on Android, iOS, tablet, and desktop browsers."
-            }
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. The layout, mobile drawer navigation, and tools work smoothly on Android, iOS, tablet, and desktop browsers." }
           },
           {
             "@type": "Question",
             "name": "How are AntigleForge and The Antigle connected?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Both are built by Mukund (NotGaming Playz). AntigleForge focuses on 31 focused calculators, world/NBT editors, and add-on utilities, while The Antigle (not-gaming-playz.pages.dev) hosts HoloPack Converter, Hardcore Reviver, Custom Music Pack OGG Converter, Skin-to-Totem, and full guides."
-            }
+            "acceptedAnswer": { "@type": "Answer", "text": "Both are built by Mukund (NotGaming Playz). AntigleForge focuses on 31 focused calculators, world/NBT editors, and add-on utilities, while The Antigle (not-gaming-playz.pages.dev) hosts HoloPack Converter, Hardcore Reviver, Custom Music Pack OGG Converter, Skin-to-Totem, and full guides." }
           }
         ]
       }
@@ -106,375 +84,470 @@
   }
   </script>
 </head>
-<body>
+<body class="home-page">
   <div class="perf-indicator" id="perfIndicator">
     <span class="perf-icon" aria-hidden="true">⚡</span>
     <span class="perf-text">Performance Mode</span>
   </div>
 
   <main id="main-content" class="main-content">
-    <section class="forge-hero">
-      <div class="hero-bg" aria-hidden="true">
-        <div class="hero-grid"></div>
-        <div class="hero-glow"></div>
-        <div class="hero-glow-2"></div>
-      </div>
-      <div class="container">
-        <div class="forge-hero__grid">
-          <div class="forge-hero__copy">
-            <p class="hero-badge">
-              <span class="badge-dot" aria-hidden="true"></span>
-              <span>BEDROCK 26.70 + JAVA · 100% BROWSER</span>
-            </p>
-            <h1 class="forge-hero__title">
-              <span class="text-white">BUILD SMARTER.</span><br>
-              <span class="text-red">FORGE FASTER.</span>
-            </h1>
-            <p class="forge-hero__sub">
-              31 free, private Minecraft Bedrock &amp; Java utilities. Edit &amp; repair <strong>.mcworld</strong> &amp; <strong>NBT</strong> saves, preview <strong>Slime Chunks &amp; Treasure</strong>, crack <strong>Texture Coords</strong>, calculate <strong>Stripe Lands</strong> &amp; materials, and generate packs right in your browser.
-            </p>
-
-            <div class="forge-quick-search">
-              <input id="heroToolSearch" type="search" placeholder="Filter featured tools (NBT, Slime, Treasure, TNT, Effect...)" autocomplete="off" aria-label="Filter featured tools">
-              <a href="./tools.html" class="btn btn-primary">All 31 Tools</a>
-            </div>
-
-            <div class="forge-hero__actions">
-              <a href="./tools/bedrock-world-editor/" class="btn btn-primary">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                </svg>
-                Open World Editor
-              </a>
-              <a href="./mode.html" class="btn btn-ghost">Performance Mode</a>
-            </div>
-
-            <div class="forge-hero__stats" aria-label="Platform highlights">
-              <div class="forge-stat">
-                <b data-count-to="31">31</b>
-                <span>Browser Tools</span>
-              </div>
-              <div class="forge-stat">
-                <b data-count-to="100" data-count-suffix="%">100%</b>
-                <span>Client-Side Private</span>
-              </div>
-              <div class="forge-stat">
-                <b>26.70</b>
-                <span>Bedrock Ready</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="forge-hero__visual" id="forgeHeroVisual">
-            <img src="./assets/images/hero-forge.webp" alt="AntigleForge dark obsidian blueprint table with glowing redstone forge anvil and holographic structure cubes" width="1600" height="900" loading="eager" decoding="async">
-            <div class="forge-hero__chips">
-              <span class="forge-mini-chip">.mcworld &amp; NBT</span>
-              <span class="forge-mini-chip">.mcstructure / .mcpack</span>
-              <span class="forge-mini-chip">Zero Tracking</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="tools">
-      <div class="container">
-        <div class="section-header reveal">
-          <h2 class="section-title">Featured Forge Tools</h2>
-          <p class="section-desc">Jump straight into our most-used calculators, generators, and world editors — or filter by category below.</p>
-        </div>
-
-        <div class="forge-cats" role="tablist" aria-label="Tool category filter">
-          <button type="button" class="forge-cat-btn is-active" data-cat="all">All Featured</button>
-          <button type="button" class="forge-cat-btn" data-cat="world">World &amp; NBT</button>
-          <button type="button" class="forge-cat-btn" data-cat="calculators">Calculators</button>
-          <button type="button" class="forge-cat-btn" data-cat="generators">Generators</button>
-          <button type="button" class="forge-cat-btn" data-cat="converters">Converters</button>
-        </div>
-
-        <div class="tools-grid" id="toolsGrid">
-          <a href="./tools/bedrock-world-editor/" class="tool-card reveal" data-tool="bedrock-world-editor" data-cat="world">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/bedrock-world-editor-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Bedrock World Editor</h3>
-                <span class="edition-badge edition-bedrock">BEDROCK</span>
-              </div>
-              <p class="tool-desc">Edit .mcworld settings, spawn, achievements flag, game rules, and player NBT.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/seed-chunk-finder.html" class="tool-card reveal" data-tool="seed-chunk-finder" data-cat="world">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/seed-chunk-finder-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Slime Chunk &amp; Treasure Finder</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Interactive chunk map for exact Slime Chunks (MT19937/LCG) &amp; Buried Treasure dig spots (8,8 / 9,9).</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/nbt-editor.html" class="tool-card reveal" data-tool="nbt-editor" data-cat="world">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/nbt-editor-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">NBT Editor</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Inspect, edit, and export .dat, .old_dat, .mcstructure, .litematic, and .nbt files.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/building-material-calculator.html" class="tool-card reveal" data-tool="building-material-calculator" data-cat="calculators">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/building-material-calculator-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Building Material Calculator</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Count exact blocks, stacks &amp; shulkers from .mcstructure, .litematic, .schem, and dimensions.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/tnt-calculator.html" class="tool-card reveal" data-tool="tnt-calculator" data-cat="calculators">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/tnt-calculator-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">TNT Blast Calculator</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Calculate raycast blast damage, Wind Charge, Creepers, crystals &amp; Bedrock drop decay.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/command-generator.html" class="tool-card reveal" data-tool="command-generator" data-cat="generators">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/command-generator-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Command Generator</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Build Bedrock 26.70 &amp; Java commands visually, plus English &amp; Hinglish AI prompt helper.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/effect-command-builder.html" class="tool-card reveal" data-tool="effect-command-builder" data-cat="generators">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/effect-command-builder-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Effect Command Builder</h3>
-                <span class="edition-badge edition-bedrock">BEDROCK 26.70</span>
-              </div>
-              <p class="tool-desc">All Bedrock effects including Weaving, Oozing, Wind Charged, Infested &amp; infinite duration.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/shape-generator.html" class="tool-card reveal" data-tool="shape-generator" data-cat="generators">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/shape-generator-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">3D Shape Generator</h3>
-                <span class="edition-badge edition-bedrock">BEDROCK</span>
-              </div>
-              <p class="tool-desc">Preview spheres, domes &amp; tori in 3D and export .mcstructure or Bedrock .mcpack.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/enchantment-calculator.html" class="tool-card reveal" data-tool="enchantment-calculator" data-cat="calculators">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/enchantment-calculator-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Enchantment Calculator</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Find the cheapest anvil combine tree without hitting "Too Expensive!".</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/manifest-generator.html" class="tool-card reveal" data-tool="manifest-generator" data-cat="generators">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/manifest-generator-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Manifest Generator</h3>
-                <span class="edition-badge edition-bedrock">BEDROCK 26.70</span>
-              </div>
-              <p class="tool-desc">Generate Bedrock 1.26.x manifest.json (v2 &amp; format_version 3) with instant UUIDs.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/uuid-generator.html" class="tool-card reveal" data-tool="uuid-generator" data-cat="generators">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/uuid-generator-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">UUID Generator</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Generate cryptographic UUID v4 identifiers for resource and behavior packs.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/color-converter.html" class="tool-card reveal" data-tool="color-converter" data-cat="converters">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/color-converter-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Color Converter</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Convert Minecraft section codes (§), hex, and RGB color formats instantly.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/coordinate-converter.html" class="tool-card reveal" data-tool="coordinate-converter" data-cat="converters">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/coordinate-converter-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Coordinate Converter</h3>
-                <span class="edition-badge edition-both">JAVA &amp; BEDROCK</span>
-              </div>
-              <p class="tool-desc">Convert Overworld, Nether (8:1), Chunk, and Region coordinates in real time.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/bedrock-chunk-repair/" class="tool-card reveal" data-tool="bedrock-chunk-repair" data-cat="world">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/bedrock-chunk-repair-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Bedrock Chunk Repair</h3>
-                <span class="edition-badge edition-bedrock">BEDROCK</span>
-              </div>
-              <p class="tool-desc">Scan corrupted .mcworld LevelDB chunks on a zoomable map, protect bases, and reset broken chunks safely.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-
-          <a href="./tools/bedrock-distance-effects.html" class="tool-card reveal" data-tool="bedrock-distance-effects" data-cat="converters">
-            <div class="tool-icon tool-icon-logo"><img src="./assets/images/tools/bedrock-distance-effects-logo.webp" alt="" width="46" height="46" loading="lazy" decoding="async"></div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h3 class="tool-name">Float Precision &amp; Distance</h3>
-                <span class="edition-badge edition-bedrock">BEDROCK</span>
-              </div>
-              <p class="tool-desc">Calculate Bedrock float32 step size, Stripe Lands thresholds, and 8:1 Overworld ↔ Nether coordinates.</p>
-            </div>
-            <div class="tool-card-footer" aria-hidden="true"><span class="card-cta">OPEN TOOL ›</span></div>
-          </a>
-        </div>
-
-        <div class="section-footer">
-          <a href="./tools.html" class="btn btn-primary">Explore All 31 Tools →</a>
-        </div>
-
-        <!-- Ecosystem Bridge: AntigleForge <-> The Antigle -->
-        <aside class="ecosystem-banner reveal" aria-labelledby="ecosystemTitle">
+    <!-- ==================== HERO COMMAND CENTER ==================== -->
+    <section class="hc-hero">
+      <div class="hc-wrap">
+        <div class="hc-hero-grid">
           <div>
-            <p class="hero-badge" style="margin-bottom:10px;">
-              <span class="badge-dot" aria-hidden="true"></span>
-              <span>SISTER PLATFORM · BY MUKUND</span>
+            <div class="hc-status-pill">
+              <span class="hc-live-dot" aria-hidden="true"></span>
+              <span>31 Browser Tools · Bedrock 26.70 + Java</span>
+            </div>
+            <h1 class="hc-title">
+              Forge Smarter.
+              <span class="hc-title-accent">Zero Uploads.</span>
+            </h1>
+            <p class="hc-lead">
+              A private, desktop-grade Minecraft utility suite running <strong>100% inside your browser tab</strong> — repair corrupted <strong>.mcworld</strong> chunks, edit NBT saves, find slime chunks &amp; screenshot coords, and generate packs with zero ads or tracking.
             </p>
-            <h3 id="ecosystemTitle" style="font-family:var(--font-display);font-size:1.7rem;letter-spacing:0.03em;margin:0 0 8px;text-transform:uppercase;">Looking for HoloPack, Hardcore Reviver or OGG Music?</h3>
-            <p style="color:var(--text-secondary);margin:0 0 16px;font-size:0.95rem;">
-              Visit our companion site <strong>The Antigle</strong> (<a href="https://not-gaming-playz.pages.dev/" target="_blank" rel="noopener noreferrer" class="ecosystem-inline-link">not-gaming-playz.pages.dev</a>) for Armor-Stand HoloPack Converter, Hardcore World Reviver, Custom Music Pack OGG Converter, Skin-to-Totem, and full creator guides.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <a href="https://not-gaming-playz.pages.dev/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Visit The Antigle ↗</a>
-              <a href="https://not-gaming-playz.pages.dev/tools/holopack-converter/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">HoloPack Converter ↗</a>
+
+            <div class="hc-launcher" role="search">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="hcSearch" type="search" placeholder="Search 31 tools…" autocomplete="off" aria-label="Search all 31 Minecraft tools">
+              <span class="hc-kbd" aria-hidden="true">Ctrl K</span>
+            </div>
+
+            <div class="hc-cta-row">
+              <a href="#vault" class="hc-btn-primary">Browse All 31 Tools</a>
+              <a href="./tools/bedrock-chunk-repair/" class="hc-btn-ghost">Open Chunk Repair</a>
             </div>
           </div>
-          <img class="ecosystem-banner__img" src="./assets/images/forge-showcase.webp" alt="AntigleForge and The Antigle Bedrock ecosystem preview with golden totem and enchanted anvil" width="1600" height="900" loading="lazy" decoding="async">
-        </aside>
 
-        <!-- Quick Directory: All 31 Minecraft Tools -->
-        <div class="tools-directory reveal" aria-labelledby="directoryHeading">
-          <div class="tools-directory-header">
-            <h3 class="tools-directory-title" id="directoryHeading">Quick Directory: All 31 Minecraft Tools</h3>
-            <p class="tools-directory-desc">Direct instant access to every calculator, generator, converter, and NBT/world utility — 100% client-side.</p>
-          </div>
-          <nav class="tools-directory-grid" aria-label="All 31 Minecraft tools directory">
-            <a href="./tools/uuid-generator.html" class="directory-pill"><span class="directory-pill-name">UUID Generator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/command-generator.html" class="directory-pill"><span class="directory-pill-name">Command Generator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/color-converter.html" class="directory-pill"><span class="directory-pill-name">Color Converter</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/tellraw-generator.html" class="directory-pill"><span class="directory-pill-name">Tellraw Generator</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/enchantment-calculator.html" class="directory-pill"><span class="directory-pill-name">Enchantment Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/shape-generator.html" class="directory-pill"><span class="directory-pill-name">Shape Generator</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/nbt-editor.html" class="directory-pill"><span class="directory-pill-name">NBT Editor (.dat / .mcstructure)</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/nether-portal-calculator.html" class="directory-pill"><span class="directory-pill-name">Nether Portal Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/potion-brewing-guide.html" class="directory-pill"><span class="directory-pill-name">Potion Brewing Guide</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/effect-command-builder.html" class="directory-pill"><span class="directory-pill-name">Effect Command Builder</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/loot-table-generator.html" class="directory-pill"><span class="directory-pill-name">Loot Table Generator</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/recipe-generator.html" class="directory-pill"><span class="directory-pill-name">Recipe Generator</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/spawn-rule-generator.html" class="directory-pill"><span class="directory-pill-name">Spawn Rule Generator</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/tnt-calculator.html" class="directory-pill"><span class="directory-pill-name">TNT Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/redstone-delay-calculator.html" class="directory-pill"><span class="directory-pill-name">Redstone Delay Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/motd-generator.html" class="directory-pill"><span class="directory-pill-name">MOTD Generator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/item-lore-formatter.html" class="directory-pill"><span class="directory-pill-name">Item Lore Formatter</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/farm-efficiency-calculator.html" class="directory-pill"><span class="directory-pill-name">Farm Efficiency Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/xp-calculator.html" class="directory-pill"><span class="directory-pill-name">XP Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/villager-trade-calculator.html" class="directory-pill"><span class="directory-pill-name">Villager Trade Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/building-material-calculator.html" class="directory-pill"><span class="directory-pill-name">Building Material Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/beacon-color-calculator.html" class="directory-pill"><span class="directory-pill-name">Beacon Color Calculator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/crop-growth-calculator.html" class="directory-pill"><span class="directory-pill-name">Crop Growth Calculator</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/coordinate-converter.html" class="directory-pill"><span class="directory-pill-name">Coordinate Converter</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/json-formatter.html" class="directory-pill"><span class="directory-pill-name">JSON Formatter &amp; Validator</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/manifest-generator.html" class="directory-pill"><span class="directory-pill-name">Manifest Generator</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/bedrock-world-editor/" class="directory-pill"><span class="directory-pill-name">Bedrock World Editor (.mcworld)</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/seed-chunk-finder.html" class="directory-pill"><span class="directory-pill-name">Slime Chunk &amp; Treasure Finder</span><span class="directory-pill-badge pill-both">BOTH</span></a>
-            <a href="./tools/texture-coords-finder.html" class="directory-pill"><span class="directory-pill-name">Texture &amp; Screenshot Coords Finder</span><span class="directory-pill-badge pill-java">JAVA</span></a>
-            <a href="./tools/bedrock-distance-effects.html" class="directory-pill"><span class="directory-pill-name">Float Precision &amp; Distance Effects</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-            <a href="./tools/bedrock-chunk-repair/" class="directory-pill"><span class="directory-pill-name">Bedrock Chunk Repair (.mcworld)</span><span class="directory-pill-badge pill-bedrock">BEDROCK</span></a>
-          </nav>
+          <!-- Interactive Quick-Calc Workbench -->
+          <aside class="hc-workbench" aria-label="Live quick calculator workbench">
+            <div class="hc-wb-media">
+              <img src="./assets/images/hero-forge.webp" alt="AntigleForge Minecraft anvil and redstone workbench" width="1600" height="900" loading="eager" decoding="async">
+              <div class="hc-wb-media-bar">
+                <span class="hc-wb-label">Live Workbench</span>
+                <span class="hc-wb-chip">Runs Locally</span>
+              </div>
+            </div>
+
+            <div class="hc-wb-tabs" role="tablist" aria-label="Quick utilities">
+              <button type="button" class="hc-wb-tab" role="tab" aria-selected="true" data-wb-tab="nether">8:1 Nether</button>
+              <button type="button" class="hc-wb-tab" role="tab" aria-selected="false" data-wb-tab="uuid">UUID v4</button>
+              <button type="button" class="hc-wb-tab" role="tab" aria-selected="false" data-wb-tab="chunk">Chunk / Region</button>
+            </div>
+
+            <div class="hc-wb-body">
+              <!-- Panel 1: 8:1 Nether Portal -->
+              <div class="hc-wb-panel" data-wb-panel="nether" role="tabpanel">
+                <div class="hc-wb-grid">
+                  <div class="hc-wb-field">
+                    <label for="hcOwX">Overworld X</label>
+                    <input id="hcOwX" type="number" value="1600" step="1">
+                  </div>
+                  <div class="hc-wb-field">
+                    <label for="hcOwZ">Overworld Z</label>
+                    <input id="hcOwZ" type="number" value="-800" step="1">
+                  </div>
+                </div>
+                <div class="hc-wb-output">
+                  <div>
+                    <div id="hcNetherOut">Nether: X 200 · Z -100</div>
+                    <div class="hc-wb-output-sub" id="hcNetherSub">Back to OW: 1,600, -800</div>
+                  </div>
+                  <button type="button" class="hc-mini-btn" id="hcCopyNether">Copy /tp</button>
+                </div>
+              </div>
+
+              <!-- Panel 2: CSPRNG UUID v4 -->
+              <div class="hc-wb-panel" data-wb-panel="uuid" role="tabpanel" hidden>
+                <div class="hc-uuid-list" id="hcUuidList"></div>
+                <button type="button" class="hc-mini-btn" id="hcRegenUuid" style="margin-bottom:8px;">Regenerate 3 UUIDs</button>
+              </div>
+
+              <!-- Panel 3: Chunk & Region -->
+              <div class="hc-wb-panel" data-wb-panel="chunk" role="tabpanel" hidden>
+                <div class="hc-wb-grid">
+                  <div class="hc-wb-field">
+                    <label for="hcChX">Block X</label>
+                    <input id="hcChX" type="number" value="512" step="1">
+                  </div>
+                  <div class="hc-wb-field">
+                    <label for="hcChZ">Block Z</label>
+                    <input id="hcChZ" type="number" value="-256" step="1">
+                  </div>
+                </div>
+                <div class="hc-wb-output">
+                  <div>
+                    <div id="hcChunkOut">Chunk (32, -16) · Local (0, 0)</div>
+                    <div class="hc-wb-output-sub" id="hcChunkSub">Region file: r.1.-1.mca</div>
+                  </div>
+                  <button type="button" class="hc-mini-btn" id="hcCopyChunk">Copy</button>
+                </div>
+              </div>
+
+              <div class="hc-wb-foot">
+                <span id="hcWbFootNote">Bedrock &amp; Java 8:1 ratio</span>
+                <a id="hcWbFootLink" href="./tools/nether-portal-calculator.html">Open full Portal Calc →</a>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
 
-    <section class="section" id="why-antigleforge">
-      <div class="container">
-        <div class="section-header reveal">
-          <h2 class="section-title">Why AntigleForge?</h2>
-          <p class="section-desc">Built for Minecraft players who want answers, not ads.</p>
+    <!-- ==================== TELEMETRY STRIP ==================== -->
+    <section aria-label="Platform highlights">
+      <div class="hc-wrap">
+        <div class="hc-metrics">
+          <div class="hc-metric"><b>31</b><span>Client-Side Tools</span></div>
+          <div class="hc-metric"><b>0 KB</b><span>Uploaded To Servers</span></div>
+          <div class="hc-metric"><b>100%</b><span>In-Browser Processing</span></div>
+          <div class="hc-metric"><b>26.70</b><span>Bedrock + Java Ready</span></div>
         </div>
-        <div class="features-grid">
-          <div class="feature-card reveal">
-            <div class="feature-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-              </svg>
-            </div>
-            <h3 class="feature-title">Lightning Fast</h3>
-            <p class="feature-desc">No backend delays. Every tool runs directly on your device with optional Performance Mode.</p>
+      </div>
+    </section>
+
+    <!-- ==================== FLAGSHIP BENTO SHOWCASE ==================== -->
+    <section class="hc-section" id="featured">
+      <div class="hc-wrap">
+        <div class="hc-sec-head">
+          <div>
+            <span class="hc-eyebrow">Flagship Suite</span>
+            <h2 class="hc-sec-title">Heavy-Duty World &amp; Technical Tools</h2>
+            <p class="hc-sec-sub">Built for real Minecraft saves, binary NBT files, and technical hunting — no install required.</p>
           </div>
-          <div class="feature-card reveal">
-            <div class="feature-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              </svg>
+          <a href="./tools.html" class="hc-btn-ghost">Catalog View →</a>
+        </div>
+
+        <div class="hc-bento">
+          <!-- Row 1: 2 + 1 -->
+          <a href="./tools/bedrock-world-editor/" class="hc-bento-card is-wide">
+            <div class="hc-bento-top">
+              <img class="hc-bento-logo" src="./assets/images/tools/bedrock-world-editor-logo.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+              <div>
+                <h3>Bedrock World Editor</h3>
+                <p>Open any <strong>.mcworld</strong>, edit game rules, difficulty, spawn, achievements flag, player NBT, and internal archive files — then rebuild and export right in your browser.</p>
+                <div class="hc-bento-tags">
+                  <span class="hc-ed hc-ed-bedrock">Bedrock</span>
+                  <span class="hc-tag">.mcworld</span>
+                  <span class="hc-tag">level.dat</span>
+                  <span class="hc-tag">Full NBT Tree</span>
+                </div>
+              </div>
             </div>
-            <h3 class="feature-title">100% Private</h3>
-            <p class="feature-desc">No tracking, no analytics, no file uploads. Worlds and schematics never leave your browser.</p>
+            <div class="hc-bento-foot"><span>Launch Editor</span><span>Open ›</span></div>
+          </a>
+
+          <a href="./tools/bedrock-chunk-repair/" class="hc-bento-card">
+            <div class="hc-bento-top">
+              <img class="hc-bento-logo" src="./assets/images/tools/bedrock-chunk-repair-logo.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+              <div>
+                <h3>Bedrock Chunk Repair</h3>
+                <p>Scan LevelDB chunks read-only on a zoomable map, protect bases, reset broken or out-of-zone chunks, and verify before download.</p>
+                <div class="hc-bento-tags">
+                  <span class="hc-ed hc-ed-bedrock">Bedrock</span>
+                  <span class="hc-tag">LevelDB</span>
+                  <span class="hc-tag">Safe Zones</span>
+                </div>
+              </div>
+            </div>
+            <div class="hc-bento-foot"><span>Repair Save</span><span>Open ›</span></div>
+          </a>
+
+          <!-- Row 2: 1 + 1 + 1 -->
+          <a href="./tools/seed-chunk-finder.html" class="hc-bento-card">
+            <div class="hc-bento-top">
+              <img class="hc-bento-logo" src="./assets/images/tools/seed-chunk-finder-logo.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+              <div>
+                <h3>Slime Chunk &amp; Treasure Finder</h3>
+                <p>Interactive map for exact MT19937 / LCG slime chunks and buried treasure dig coordinates.</p>
+                <div class="hc-bento-tags">
+                  <span class="hc-ed hc-ed-both">Both</span>
+                  <span class="hc-tag">MT19937</span>
+                </div>
+              </div>
+            </div>
+            <div class="hc-bento-foot"><span>Open Map</span><span>Open ›</span></div>
+          </a>
+
+          <a href="./tools/nbt-editor.html" class="hc-bento-card">
+            <div class="hc-bento-top">
+              <img class="hc-bento-logo" src="./assets/images/tools/nbt-editor-logo.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+              <div>
+                <h3>NBT Editor</h3>
+                <p>Inspect, search, edit inline values, swap palette blocks, and re-export binary NBT files.</p>
+                <div class="hc-bento-tags">
+                  <span class="hc-ed hc-ed-both">Both</span>
+                  <span class="hc-tag">.dat / .mcstructure</span>
+                </div>
+              </div>
+            </div>
+            <div class="hc-bento-foot"><span>Inspect NBT</span><span>Open ›</span></div>
+          </a>
+
+          <a href="./tools/texture-coords-finder.html" class="hc-bento-card">
+            <div class="hc-bento-top">
+              <img class="hc-bento-logo" src="./assets/images/tools/texture-coords-finder-logo.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+              <div>
+                <h3>Texture &amp; Screenshot Coords</h3>
+                <p>Mark 4 corners of a dirt/grass patch to auto-detect rotations and scan coordinates in Web Workers.</p>
+                <div class="hc-bento-tags">
+                  <span class="hc-ed hc-ed-java">Java</span>
+                  <span class="hc-tag">Web Worker</span>
+                </div>
+              </div>
+            </div>
+            <div class="hc-bento-foot"><span>Scan Image</span><span>Open ›</span></div>
+          </a>
+
+          <!-- Row 3: 1 + 2 -->
+          <a href="./tools/bedrock-distance-effects.html" class="hc-bento-card">
+            <div class="hc-bento-top">
+              <img class="hc-bento-logo" src="./assets/images/tools/bedrock-distance-effects-logo.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+              <div>
+                <h3>Float Precision &amp; Distance</h3>
+                <p>Live IEEE 754 float32 ULP step, Stripe Lands visualizer, and 8:1 Overworld ↔ Nether counter.</p>
+                <div class="hc-bento-tags">
+                  <span class="hc-ed hc-ed-bedrock">Bedrock</span>
+                  <span class="hc-tag">Stripe Lands</span>
+                </div>
+              </div>
+            </div>
+            <div class="hc-bento-foot"><span>Analyze Coords</span><span>Open ›</span></div>
+          </a>
+
+          <a href="./tools/building-material-calculator.html" class="hc-bento-card is-wide">
+            <div class="hc-bento-top">
+              <img class="hc-bento-logo" src="./assets/images/tools/building-material-calculator-logo.webp" alt="" width="52" height="52" loading="lazy" decoding="async">
+              <div>
+                <h3>Building Material Calculator &amp; Structure Exporter</h3>
+                <p>Upload existing <strong>.mcstructure</strong> or <strong>.litematic</strong> builds to count exact blocks, stacks, shulkers, and double chests — or generate 3D shapes and export directly for survival prep.</p>
+                <div class="hc-bento-tags">
+                  <span class="hc-ed hc-ed-both">Both</span>
+                  <span class="hc-tag">.litematic</span>
+                  <span class="hc-tag">.mcstructure</span>
+                  <span class="hc-tag">Shulker Totals</span>
+                </div>
+              </div>
+            </div>
+            <div class="hc-bento-foot"><span>Count Materials</span><span>Open ›</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COMPLETE 31-TOOL VAULT ==================== -->
+    <section class="hc-section" id="vault">
+      <div class="hc-wrap">
+        <div class="hc-sec-head">
+          <div>
+            <span class="hc-eyebrow">Complete Directory</span>
+            <h2 class="hc-sec-title">All 31 Minecraft Tools</h2>
+            <p class="hc-sec-sub">Filter by edition, category, or instant search (press <code>Ctrl+K</code> anytime).</p>
           </div>
-          <div class="feature-card reveal">
-            <div class="feature-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-              </svg>
-            </div>
-            <h3 class="feature-title">Works Everywhere</h3>
-            <p class="feature-desc">Mobile drawer navigation on phones and clean toolbar on desktop — works online or offline.</p>
+          <div class="hc-vault-meta">
+            <span id="hcVaultCount">Showing 31 of 31</span>
+            <button type="button" class="hc-mini-btn" id="hcClearFilters" hidden>Clear</button>
           </div>
         </div>
+
+        <div class="hc-vault-controls">
+          <div class="hc-pill-group" role="group" aria-label="Filter by category">
+            <button type="button" class="hc-filter-btn is-active" data-vault-cat="all">All</button>
+            <button type="button" class="hc-filter-btn" data-vault-cat="editor">World &amp; Files</button>
+            <button type="button" class="hc-filter-btn" data-vault-cat="calculator">Calculators</button>
+            <button type="button" class="hc-filter-btn" data-vault-cat="generator">Generators</button>
+            <button type="button" class="hc-filter-btn" data-vault-cat="converter">Converters</button>
+            <button type="button" class="hc-filter-btn" data-vault-cat="guide">Guides</button>
+          </div>
+          <div class="hc-pill-group" role="group" aria-label="Filter by edition">
+            <button type="button" class="hc-filter-btn is-active" data-vault-ed="all">All Editions</button>
+            <button type="button" class="hc-filter-btn" data-vault-ed="bedrock">Bedrock</button>
+            <button type="button" class="hc-filter-btn" data-vault-ed="java">Java</button>
+          </div>
+        </div>
+
+        <div class="hc-vault-grid" id="hcVaultGrid">
+          <a href="./tools/bedrock-chunk-repair/" class="hc-vault-card" data-cat="editor" data-ed="bedrock" data-hay="bedrock chunk repair corrupt leveldb mcworld reset safe zone hole nbt">
+            <img src="./assets/images/tools/bedrock-chunk-repair-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Bedrock Chunk Repair</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Scan &amp; reset corrupted .mcworld LevelDB chunks safely.</p></div>
+          </a>
+          <a href="./tools/bedrock-world-editor/" class="hc-vault-card" data-cat="editor" data-ed="bedrock" data-hay="bedrock world editor mcworld mctemplate level.dat nbt game rules player">
+            <img src="./assets/images/tools/bedrock-world-editor-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Bedrock World Editor</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Edit .mcworld settings, player data, files &amp; NBT.</p></div>
+          </a>
+          <a href="./tools/nbt-editor.html" class="hc-vault-card" data-cat="editor" data-ed="both" data-hay="nbt editor dat old_dat mcstructure litematic level.dat schematic">
+            <img src="./assets/images/tools/nbt-editor-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">NBT Editor</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Edit .dat, .mcstructure, .litematic &amp; .nbt files.</p></div>
+          </a>
+          <a href="./tools/seed-chunk-finder.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="slime chunk treasure finder seed map mt19937 lcg buried chest">
+            <img src="./assets/images/tools/seed-chunk-finder-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Slime Chunk &amp; Treasure Finder</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Find slime chunks &amp; buried treasure from any seed.</p></div>
+          </a>
+          <a href="./tools/texture-coords-finder.html" class="hc-vault-card" data-cat="calculator" data-ed="java" data-hay="texture screenshot coords finder rotation dirt grass homography cracker java">
+            <img src="./assets/images/tools/texture-coords-finder-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Texture &amp; Screenshot Coords Finder</h3><span class="hc-ed hc-ed-java">Java</span></div><p class="hc-vault-desc">Detect block texture rotations &amp; crack coordinates.</p></div>
+          </a>
+          <a href="./tools/bedrock-distance-effects.html" class="hc-vault-card" data-cat="calculator" data-ed="bedrock" data-hay="float precision distance effects stripe lands slice lands far lands nether 8:1 ulp">
+            <img src="./assets/images/tools/bedrock-distance-effects-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Float Precision &amp; Distance Effects</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Float32 ULP, Stripe Lands &amp; 8:1 Nether counter.</p></div>
+          </a>
+          <a href="./tools/building-material-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="building material calculator blocks mcstructure litematic shulker stacks">
+            <img src="./assets/images/tools/building-material-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Building Material Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Count blocks, stacks &amp; shulkers from structures.</p></div>
+          </a>
+          <a href="./tools/shape-generator.html" class="hc-vault-card" data-cat="generator" data-ed="bedrock" data-hay="shape generator 3d voxel circle sphere oval mcstructure export">
+            <img src="./assets/images/tools/shape-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Shape Generator</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">3D voxel shapes with .mcstructure export.</p></div>
+          </a>
+          <a href="./tools/enchantment-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="enchantment calculator anvil mace spear trident sword armor level cost">
+            <img src="./assets/images/tools/enchantment-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Enchantment Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Conflicts &amp; optimal anvil combine order.</p></div>
+          </a>
+          <a href="./tools/command-generator.html" class="hc-vault-card" data-cat="generator" data-ed="both" data-hay="command generator execute tp give kill fill summon chat">
+            <img src="./assets/images/tools/command-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Command Generator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Visual /give, /tp, /fill &amp; /execute builder.</p></div>
+          </a>
+          <a href="./tools/effect-command-builder.html" class="hc-vault-card" data-cat="generator" data-ed="bedrock" data-hay="effect command builder give clear speed strength regeneration potion">
+            <img src="./assets/images/tools/effect-command-builder-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Effect Command Builder</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Build /effect commands with duration &amp; amplifier.</p></div>
+          </a>
+          <a href="./tools/tellraw-generator.html" class="hc-vault-card" data-cat="generator" data-ed="bedrock" data-hay="tellraw generator rawtext chat color message formatting">
+            <img src="./assets/images/tools/tellraw-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Tellraw Generator</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Colored rawtext /tellraw JSON builder.</p></div>
+          </a>
+          <a href="./tools/manifest-generator.html" class="hc-vault-card" data-cat="generator" data-ed="bedrock" data-hay="manifest generator json behavior resource script pack uuid addon">
+            <img src="./assets/images/tools/manifest-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Manifest Generator</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Generate BP/RP/Script manifest.json with UUIDs.</p></div>
+          </a>
+          <a href="./tools/uuid-generator.html" class="hc-vault-card" data-cat="generator" data-ed="both" data-hay="uuid generator v4 unique identifier manifest resourcepack">
+            <img src="./assets/images/tools/uuid-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">UUID Generator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Bulk CSPRNG UUID v4 generator for packs.</p></div>
+          </a>
+          <a href="./tools/color-converter.html" class="hc-vault-card" data-cat="converter" data-ed="both" data-hay="color converter section code hex rgb text formatting">
+            <img src="./assets/images/tools/color-converter-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Color Converter</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Convert § color codes, Hex &amp; RGB values.</p></div>
+          </a>
+          <a href="./tools/coordinate-converter.html" class="hc-vault-card" data-cat="converter" data-ed="both" data-hay="coordinate converter block chunk region mca distance position">
+            <img src="./assets/images/tools/coordinate-converter-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Coordinate Converter</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Block, chunk, region (.mca) &amp; distance math.</p></div>
+          </a>
+          <a href="./tools/nether-portal-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="nether portal calculator overworld 8:1 link coordinate">
+            <img src="./assets/images/tools/nether-portal-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Nether Portal Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Link Overworld &amp; Nether portals accurately.</p></div>
+          </a>
+          <a href="./tools/tnt-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="tnt calculator explosion blast damage resistance radius">
+            <img src="./assets/images/tools/tnt-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">TNT Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Blast damage, radius &amp; block resistance.</p></div>
+          </a>
+          <a href="./tools/redstone-delay-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="redstone delay calculator tick repeater comparator seconds">
+            <img src="./assets/images/tools/redstone-delay-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Redstone Delay Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Convert ticks to seconds &amp; repeater chains.</p></div>
+          </a>
+          <a href="./tools/beacon-color-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="beacon color calculator stained glass beam mix layers">
+            <img src="./assets/images/tools/beacon-color-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Beacon Color Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Preview 6-layer stained-glass beacon beams.</p></div>
+          </a>
+          <a href="./tools/xp-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="xp calculator experience level death mending repair">
+            <img src="./assets/images/tools/xp-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">XP Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Levels, death loss &amp; Mending durability math.</p></div>
+          </a>
+          <a href="./tools/villager-trade-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="villager trade calculator emerald cure discount hero">
+            <img src="./assets/images/tools/villager-trade-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Villager Trade Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Cure discounts &amp; Hero of the Village prices.</p></div>
+          </a>
+          <a href="./tools/farm-efficiency-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="both" data-hay="farm efficiency calculator items hour afk storage shulker">
+            <img src="./assets/images/tools/farm-efficiency-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Farm Efficiency Calculator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Items/hour, AFK time &amp; chest storage sizing.</p></div>
+          </a>
+          <a href="./tools/crop-growth-calculator.html" class="hc-vault-card" data-cat="calculator" data-ed="bedrock" data-hay="crop growth calculator wheat carrot potato beetroot bone meal">
+            <img src="./assets/images/tools/crop-growth-calculator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Crop Growth Calculator</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Harvest timers &amp; bone meal estimates.</p></div>
+          </a>
+          <a href="./tools/potion-brewing-guide.html" class="hc-vault-card" data-cat="guide" data-ed="both" data-hay="potion brewing guide recipe effect duration ingredient">
+            <img src="./assets/images/tools/potion-brewing-guide-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Potion Brewing Guide</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">All recipes, durations &amp; modifier paths.</p></div>
+          </a>
+          <a href="./tools/loot-table-generator.html" class="hc-vault-card" data-cat="generator" data-ed="bedrock" data-hay="loot table generator chest drop behavior pack json addon">
+            <img src="./assets/images/tools/loot-table-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Loot Table Generator</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Behavior pack loot table JSON builder.</p></div>
+          </a>
+          <a href="./tools/recipe-generator.html" class="hc-vault-card" data-cat="generator" data-ed="bedrock" data-hay="recipe generator crafting shaped shapeless grid json addon">
+            <img src="./assets/images/tools/recipe-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Recipe Generator</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Shaped &amp; shapeless crafting recipe JSON.</p></div>
+          </a>
+          <a href="./tools/spawn-rule-generator.html" class="hc-vault-card" data-cat="generator" data-ed="bedrock" data-hay="spawn rule generator mob condition biome light json">
+            <img src="./assets/images/tools/spawn-rule-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Spawn Rule Generator</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Bedrock mob spawn rules JSON builder.</p></div>
+          </a>
+          <a href="./tools/motd-generator.html" class="hc-vault-card" data-cat="generator" data-ed="both" data-hay="motd generator server message color formatting">
+            <img src="./assets/images/tools/motd-generator-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">MOTD Generator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Live server MOTD color &amp; formatting preview.</p></div>
+          </a>
+          <a href="./tools/item-lore-formatter.html" class="hc-vault-card" data-cat="generator" data-ed="bedrock" data-hay="item lore formatter give command color tooltip">
+            <img src="./assets/images/tools/item-lore-formatter-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">Item Lore Formatter</h3><span class="hc-ed hc-ed-bedrock">Bedrock</span></div><p class="hc-vault-desc">Custom colored lore &amp; /give commands.</p></div>
+          </a>
+          <a href="./tools/json-formatter.html" class="hc-vault-card" data-cat="generator" data-ed="both" data-hay="json formatter validator minify error syntax addon manifest">
+            <img src="./assets/images/tools/json-formatter-logo.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+            <div class="hc-vault-info"><div class="hc-vault-row"><h3 class="hc-vault-name">JSON Formatter &amp; Validator</h3><span class="hc-ed hc-ed-both">Both</span></div><p class="hc-vault-desc">Format, minify &amp; pinpoint JSON errors.</p></div>
+          </a>
+        </div>
+
+        <div class="hc-empty" id="hcVaultEmpty" hidden>
+          No tools matched that filter. Try a simpler keyword like <strong>chunk</strong>, <strong>nbt</strong>, or <strong>portal</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ENGINEERING PILLARS ==================== -->
+    <section class="hc-section" id="standards">
+      <div class="hc-wrap">
+        <div class="hc-sec-head">
+          <div>
+            <span class="hc-eyebrow">Architecture</span>
+            <h2 class="hc-sec-title">Engineered for Privacy &amp; Speed</h2>
+          </div>
+        </div>
+        <div class="hc-pillars">
+          <div class="hc-pillar">
+            <div class="hc-pillar-num">01 / LOCAL ENGINE</div>
+            <h3>Zero Server Uploads</h3>
+            <p>LevelDB compaction, NBT parsing, compression, and screenshot scanning all execute in your browser RAM and Web Workers — your worlds never leave your device.</p>
+          </div>
+          <div class="hc-pillar">
+            <div class="hc-pillar-num">02 / CLEAN STATE</div>
+            <h3>Zero Tracking or Storage</h3>
+            <p>No accounts, no cookies, no analytics, and no persistent tool history. Close or refresh the tab and everything resets cleanly to zero.</p>
+          </div>
+          <div class="hc-pillar">
+            <div class="hc-pillar-num">03 / LOW-END READY</div>
+            <h3>Adaptive Performance Mode</h3>
+            <p>Built for Android phones and integrated-GPU laptops. Switch to <a href="./mode.html" style="color:#b91c1c;font-weight:700;">Performance Mode</a> anytime to disable glow &amp; motion without losing tool inputs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COMPANION ECOSYSTEM ==================== -->
+    <section class="hc-section" style="padding-bottom:16px;">
+      <div class="hc-wrap">
+        <aside class="hc-companion" aria-labelledby="ecosystemTitle">
+          <div>
+            <span class="hc-eyebrow" style="color:#fde68a;">Sister Platform · By Mukund</span>
+            <h2 id="ecosystemTitle">Looking for HoloPack, Hardcore Reviver or OGG Music?</h2>
+            <p>
+              Visit <strong>The Antigle</strong> (<a href="https://not-gaming-playz.pages.dev/" target="_blank" rel="noopener noreferrer" class="ecosystem-inline-link">not-gaming-playz.pages.dev</a>) for Armor-Stand HoloPack Converter, Hardcore World Reviver, Custom Music Pack OGG Converter, Skin-to-Totem, and full creator guides.
+            </p>
+            <div class="hc-cta-row">
+              <a href="https://not-gaming-playz.pages.dev/" target="_blank" rel="noopener noreferrer" class="hc-btn-primary">Visit The Antigle ↗</a>
+              <a href="https://not-gaming-playz.pages.dev/tools/holopack-converter/" target="_blank" rel="noopener noreferrer" class="hc-btn-ghost">HoloPack Converter ↗</a>
+            </div>
+          </div>
+          <img src="./assets/images/forge-showcase.webp" alt="AntigleForge and The Antigle Bedrock ecosystem preview with golden totem and enchanted anvil" width="1600" height="900" loading="lazy" decoding="async">
+        </aside>
       </div>
     </section>
   </main>
@@ -482,11 +555,12 @@
   <script src="./assets/js/performance.js?v=5"></script>
   <script src="./assets/js/main.js?v=5"></script>
   <script src="./assets/js/components.js?v=5"></script>
+  <script src="./assets/js/home.js?v=1"></script>
   <script>
     AntigleComponents.init([
       { q: 'Are these tools free?', a: 'Yes. All 31 AntigleForge tools are completely free with no login, ads, or paywalls.' },
       { q: 'Do you upload my files?', a: 'No. .mcworld saves, .dat NBT files, and schematics stay 100% inside your browser.' },
-      { q: 'How does it connect to The Antigle?', a: 'Both AntigleForge and The Antigle (not-gaming-playz.pages.dev) are maintained by Mukund. Use the navigation or footer links to jump between both tool suites anytime.' },
+      { q: 'How does it connect to The Antigle?', a: 'Both AntigleForge and The Antigle (not-gaming-playz.pages.dev) are maintained by Mukund. Jump between both tool suites anytime.' },
       { q: 'Which Minecraft versions are supported?', a: 'Updated for Minecraft Bedrock 26.70 and Java Edition mechanics. Check individual tool badges for details.' }
     ]);
   </script>
