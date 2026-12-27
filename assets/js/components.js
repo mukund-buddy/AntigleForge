@@ -129,6 +129,8 @@ const AntigleComponents = (() => {
         <a href="https://www.instagram.com/antigle_official/" target="_blank" rel="noopener noreferrer" class="af-drawer__link"><span>Instagram (@antigle_official)</span><span>↗</span></a>
         <a href="https://github.com/mukund-buddy" target="_blank" rel="noopener noreferrer" class="af-drawer__link"><span>GitHub (mukund-buddy)</span><span>↗</span></a>
       </div>
+
+      <p class="af-drawer__meta">&copy; <span id="drawerYear">2026</span> AntigleForge · Not affiliated with Mojang or Microsoft.</p>
     </aside>
   </div>`;
   }
@@ -361,6 +363,8 @@ const AntigleComponents = (() => {
 
     const year = document.getElementById('footerYear');
     if (year) year.textContent = String(new Date().getFullYear());
+    const dYear = document.getElementById('drawerYear');
+    if (dYear) dYear.textContent = String(new Date().getFullYear());
   }
 
   function setDrawerOpen(open) {

@@ -2829,6 +2829,15 @@ body.performance-mode *::after {
     margin-left: 0;
   }
 
+  /* Side drawer carries nav, legal & social links on mobile — hide duplicate footer */
+  footer.site-footer {
+    display: none;
+  }
+
+  main.main-content {
+    padding-bottom: 76px;
+  }
+
   .navbar-nav {
     position: absolute;
     top: 100%;
@@ -3416,6 +3425,15 @@ button[onclick*="copy"] svg {
   background: rgba(232, 179, 45, 0.16);
   border: 1px solid rgba(232, 179, 45, 0.4);
   color: var(--gold);
+}
+
+.af-drawer__meta {
+  margin-top: auto;
+  padding: 14px 10px 4px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 /* Back-to-top floating button with SVG ring */
