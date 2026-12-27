@@ -39,11 +39,12 @@ const AntigleForge = (() => {
     const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
     if (revealElements.length === 0) return;
 
-    if (reducedMotion()) {
+    if (reducedMotion() || typeof IntersectionObserver === 'undefined') {
       revealElements.forEach((el) => el.classList.add('revealed'));
       return;
     }
 
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
     const observer = new IntersectionObserver((entries) => {
       let batchIdx = 0;
       entries.forEach((entry) => {
@@ -54,9 +55,16 @@ const AntigleForge = (() => {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px 40px 0px' });
 
-    revealElements.forEach((el) => observer.observe(el));
+    revealElements.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh + 40 && rect.bottom > -40) {
+        el.classList.add('revealed');
+      } else {
+        observer.observe(el);
+      }
+    });
   }
 
   function setupCardEffects() {

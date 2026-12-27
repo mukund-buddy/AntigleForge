@@ -9,9 +9,15 @@ const AntigleComponents = (() => {
   let storedFaqs = null;
 
   function getBasePath() {
+    if (window.location.protocol !== 'file:') return '/';
     const path = window.location.pathname.replace(/\\/g, '/');
-    if (path.includes('/tools/bedrock-world-editor') || path.includes('/tools/bedrock-chunk-repair')) return '../../';
-    if (path.includes('/tools/')) return '../';
+    const parts = path.split('/').filter(Boolean);
+    const toolsIdx = parts.lastIndexOf('tools');
+    if (toolsIdx !== -1 && parts.length > toolsIdx + 1) {
+      const after = parts.length - (toolsIdx + 1);
+      if (after === 1 && parts[parts.length - 1].endsWith('.html')) return '../';
+      return '../../';
+    }
     return './';
   }
 
